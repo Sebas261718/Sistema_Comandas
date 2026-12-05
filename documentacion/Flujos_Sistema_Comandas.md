@@ -5,7 +5,7 @@
 ---
 
 ## 1. Objetivo
-Definir entidades, relaciones, estados y transacciones críticas que soportan el PRD v3.0. Se utiliza PostgreSQL relacional. Los artículos de cada comanda se almacenan en una tabla hija; `JSONB` no será el almacén principal de líneas de pedido.
+Definir entidades, relaciones, estados y transacciones críticas que soportan el PRD v3.0. Se utiliza Supabase PostgreSQL (PostgreSQL relacional). Los artículos de cada comanda se almacenan en una tabla hija; `JSONB` no será el almacén principal de líneas de pedido. Supabase Auth gestionará la identidad de acceso y el modelo `usuarios` conservará los datos operativos y la relación con los roles de la aplicación.
 
 ---
 
