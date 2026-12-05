@@ -53,13 +53,13 @@ Digitalizar el ciclo completo de una comanda desde su captura por el mesero hast
 | **Aplicación web** | Astro | Rutas, páginas, layouts y endpoints de servidor. |
 | **Lenguaje** | TypeScript | Contratos, tipos de dominio y validación estática. |
 | **UI** | HTML semántico + CSS | Interfaces responsive para móvil, tablet y escritorio. |
-| **Base de datos** | Neon PostgreSQL | Persistencia relacional, integridad financiera (`NUMERIC`) y transacciones. |
+| **Base de datos** | Supabase PostgreSQL | Persistencia relacional, integridad financiera (`NUMERIC`) y transacciones. |
 | **Hosting / Despliegue** | Vercel | Build, despliegue, dominios y funciones server-side. |
 | **PWA y Offline** | Service Worker + IndexedDB | Caché de recursos estáticos y bandeja local de comandas pendientes. |
-| **Tiempo real** | Pendiente de spike técnico | Canal de eventos compatible con Vercel (con resincronización vía API). |
+| **Tiempo real** | Supabase Realtime | Notificación de cambios de PostgreSQL a mesero y KDS; resincronización mediante API. |
 | **Versionado** | Git y GitHub | Control de versiones, revisiones y flujo de despliegue. |
 
-> **Nota arquitectónica:** Se descarta Railway y el uso de servidores locales dentro del establecimiento para el MVP. El proveedor de comunicación en tiempo real se definirá mediante prueba técnica antes del Sprint 3.
+> **Nota arquitectónica:** Supabase concentra PostgreSQL, autenticación y Realtime. Railway no forma parte del stack propuesto y no se implementará un servidor local dentro del establecimiento para el MVP. Supabase Realtime deberá validarse mediante un spike técnico antes del Sprint 3.
 
 ---
 
@@ -76,7 +76,7 @@ La documentación funcional y técnica actualizada al **Sprint 0** se encuentra 
 ## Estado del proyecto
 
 * **Etapa actual:** Sprint 0 — Documentación funcional, arquitectura técnica y modelo de datos completados.
-* **Desarrollo:** Pendiente de validación técnica (spike de realtime y concurrencia en Vercel/Neon) e inicio de implementación incremental.
+* **Desarrollo:** Pendiente de validación técnica (spike de Realtime y concurrencia en Vercel/Supabase) e inicio de implementación incremental.
 
 ---
 
