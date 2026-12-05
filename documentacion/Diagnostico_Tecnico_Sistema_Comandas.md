@@ -20,7 +20,8 @@ Definir la arquitectura técnica objetivo para implementar el PRD v3.0. La arqui
 | **Hosting/despliegue** | Vercel | Build, despliegue, dominios y funciones server-side compatibles. |
 | **PWA** | Service Worker | Cache de recursos estáticos e instalación. |
 | **Offline** | IndexedDB | Bandeja local de comandas no confirmadas. |
-| **Autenticación** | Supabase Auth | Identidad y sesiones; los roles operativos de mesero, taquero y administrador se mantienen en el modelo de la aplicación. |\n| **Realtime** | Supabase Realtime | Suscripción a cambios/eventos de PostgreSQL para actualizar KDS y vistas operativas; requiere spike técnico de autorización, latencia y reconexión. |
+| **Autenticación** | Supabase Auth | Identidad y sesiones; los roles operativos de mesero, taquero y administrador se mantienen en el modelo de la aplicación. |
+| **Realtime** | Supabase Realtime | Suscripción a cambios/eventos de PostgreSQL para actualizar KDS y vistas operativas; requiere spike técnico de autorización, latencia y reconexión. |
 | **Repositorio** | GitHub | Control de versiones, revisiones y despliegues. |
 
 Supabase proporciona PostgreSQL, Auth y Realtime; Vercel conserva el hosting, despliegue y ejecución de Astro. Son servicios complementarios. El dominio existente se conserva en Vercel.
@@ -30,20 +31,20 @@ Supabase proporciona PostgreSQL, Auth y Realtime; Vercel conserva el hosting, de
 ## 3. Arquitectura lógica
 
 ```text
-Mesero PWA ──HTTPS──> Astro API en Vercel ──TLS/SQL──> Neon PostgreSQL
-       │                         │
-       └── IndexedDB             └── Evento realtime ──> KDS / Dashboard
-
-KDS Tablet ──HTTPS/API──> Astro API ──> Neon PostgreSQL
-Dashboard Admin ──HTTPS/API──> Astro API ──> Neon PostgreSQL
+Mesero PWA ──HTTPS──> Astro API en Vercel ──TLS/SQL──> Supabase PostgreSQL
+       │                         │                         │
+       └── IndexedDB             └── commit confirmado ────┴──> Supabase Realtime
+                                                               │
+KDS Tablet <───────────────────────────────────────────────────┘
+Dashboard Admin ──HTTPS/API──> Astro API ──> Supabase PostgreSQL
 ```
 
 Supabase PostgreSQL es la fuente de verdad. Supabase Realtime notifica cambios confirmados; una pantalla que se reconecta debe consultar nuevamente el estado actual desde la API.
 
 ---
 
-## 4. Decisión de comunicación en tiempo real
-No se presupone que una función serverless de Vercel pueda mantener conexiones WebSocket persistentes como un servidor tradicional. Antes de seleccionar proveedor se realizará una prueba técnica con las opciones compatibles con Vercel (servicio administrado de realtime, WebSocket gestionado o SSE/polling como respaldo).
+## 4. Comunicación en tiempo real con Supabase
+Se utilizará Supabase Realtime para notificar cambios de comandas y jornadas a las interfaces conectadas. No se desplegará un servidor WebSocket propio. El mecanismo concreto (Postgres Changes y/o Broadcast) se definirá en el spike técnico según el patrón de eventos, volumen y permisos requeridos. La API de Astro en Vercel seguirá siendo responsable de ejecutar y validar las operaciones de negocio.
 
 * **Requisito:** publicar evento de comanda creada, modificada, lista, entregada, cancelada y jornada cerrada.
 * **Requisito:** reconexión con resincronización desde API.
@@ -89,12 +90,13 @@ No se presupone que una función serverless de Vercel pueda mantener conexiones 
 6. Al recibir confirmación, la app actualiza el estado local y elimina la tarea pendiente.
 
 ### 7.2 Límites
-Un hotspot móvil sirve como respaldo únicamente si tiene datos móviles y acceso a Internet. Una red Wi-Fi local aislada puede conectar dispositivos entre sí, pero no permite llegar a Vercel o Neon. El MVP no incluirá un servidor local ni una base de datos autónoma dentro del establecimiento.
+Un hotspot móvil sirve como respaldo únicamente si tiene datos móviles y acceso a Internet. Una red Wi-Fi local aislada puede conectar dispositivos entre sí, pero no permite llegar a Vercel o Supabase. El MVP no incluirá un servidor local ni una base de datos autónoma dentro del establecimiento.
 
 ---
 
 ## 8. Seguridad y protección de datos
-* Claves privilegiadas de Supabase solo en variables de entorno server-side de Vercel; nunca exponer `service_role` en el navegador.\n* Aplicar políticas RLS a las tablas expuestas por la API de Supabase. Las operaciones privilegiadas se ejecutan exclusivamente desde el backend y con autorización explícita.
+* Claves privilegiadas de Supabase solo en variables de entorno server-side de Vercel; nunca exponer `service_role` en el navegador.
+* Aplicar políticas RLS a las tablas expuestas por la API de Supabase. Las operaciones privilegiadas se ejecutan exclusivamente desde el backend y con autorización explícita.
 * Separar variables de desarrollo, preview y producción.
 * Usar TLS y consultas parametrizadas.
 * Validar tipos, cantidades, precios y transiciones de estado en backend.
@@ -174,8 +176,9 @@ La estructura es una guía inicial; no obliga a introducir capas o abstracciones
 ---
 
 ## 13. Decisiones explícitas
-* Se mantiene Vercel; Railway queda fuera de la arquitectura acordada.
-* Neon será el PostgreSQL administrado.
+* Se mantiene Vercel como hosting y despliegue.
+* Supabase será el proveedor administrado de PostgreSQL, Auth y Realtime.
+* Railway no forma parte de la arquitectura propuesta.
 * No se añade framework frontend adicional por defecto.
 * No se implementa servidor local en el MVP.
-* El proveedor realtime se decide mediante prueba técnica, no por suposición.
+* Supabase Realtime queda sujeto a spike técnico antes del Sprint 3.
