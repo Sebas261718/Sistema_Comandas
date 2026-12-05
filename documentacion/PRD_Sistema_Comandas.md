@@ -1,231 +1,180 @@
-# PRD — Sistema de Comandas en Tiempo Real (KDS FIFO) y Control de Corte Neto
+# SISTEMA DE COMANDAS LOS PEPES
+**Product Requirements Document (PRD) — Operación, KDS y control de caja**  
+*Versión 3.0 | Sprint 0 | 04 de diciembre de 2026*
 
-**Documento:** Product Requirements Document  
-**Proyecto:** Sistema de Comandas para Taquería Los Pepes  
-**Tier:** Growth  
-**Versión base:** 2.0  
-**Versión documental:** 2.1  
-**Metodología:** Scrum / Entregas incrementales  
-**Estado:** Definición funcional y técnica previa al desarrollo  
-**Alcance exclusivo:** Sistema de comandas. No incluye menú QR, portal de pedidos a domicilio ni funcionalidades del proyecto de menú digital.
+---
 
-> **Nota de conservación:** Se mantienen las cuatro épicas, objetivos, reglas originales y criterios de aceptación de la versión 2.0. Las precisiones de esta versión se agregan para resolver ambigüedades técnicas y operativas; no se eliminan funcionalidades originales salvo la separación necesaria del estado combinado `LISTO_ENTREGADO`.
+## Control del documento
 
-## 1. Resumen Ejecutivo y Objetivos del Producto
+| Campo | Definición |
+| :--- | :--- |
+| **Producto** | Sistema de comandas en tiempo real para Taquería Los Pepes |
+| **Versión base** | PRD v2.0 actualizado con acuerdos del Sprint 0 |
+| **Estado** | Documento de alcance funcional para revisión y entrega a desarrollo |
+| **Metodología** | Scrum / entregas incrementales |
+| **Plataforma** | Aplicación web responsive con experiencia PWA |
+| **Alcance de esta actualización** | Reglas funcionales, pagos mixtos, roles, FIFO, jornada y trazabilidad |
 
-El presente Product Requirements Document (PRD) define las especificaciones funcionales y reglas de negocio bajo el estándar Growth para la digitalización operativa de taquerías mediante un Sistema de Comandas en Tiempo Real (KDS - Kitchen Display System). El proyecto está diseñado para desplegarse sin interrumpir la operación física actual del negocio, resolviendo de raíz el desorden en plancha, la priorización arbitraria de órdenes sencillas sobre pedidos anteriores y la falta de visibilidad financiera neta al cierre del turno.
+---
 
-### 1.1 Ficha del producto
+## 1. Resumen ejecutivo
+El sistema digitaliza el ciclo de una comanda desde su captura por el mesero hasta su preparación, entrega, cobro y consolidación en el cierre de jornada. La prioridad es reducir errores de comunicación, mantener una fila FIFO verificable en plancha, agilizar el cobro y proporcionar información confiable de ventas y operación.
 
-| Producto | Segmento objetivo | Nivel de alcance | Metodología | Versión |
-|---|---|---|---|---|
-| Sistema de Comandas KDS & Corte Neto | Taquerías y negocios de alimentos rápidos | Growth (Escalable) | Scrum / Entregas incrementales | v2.1 |
+El sistema no incluye pasarela de pagos ni validación bancaria automática. Los pagos en efectivo, transferencia y tarjeta se registran manualmente por el personal autorizado. La aplicación calcula importes, saldos y cambio, pero no certifica que una transferencia o cargo bancario haya sido recibido.
 
-### 1.2 Propuesta de valor central
+---
 
-Garantizar justicia operativa en plancha mediante una cola estricta FIFO (First-In, First-Out) sincronizada en tiempo real entre meseros y taqueros, complementada con un tablero de cierre diario 100% neto (excluyendo propinas) desglosado por pedido, categoría y demanda de productos.
+## 2. Objetivos y métricas
 
-### 1.3 Objetivos y KPI
+| Objetivo | Indicador de aceptación |
+| :--- | :--- |
+| **Captura ágil** | Flujo de captura optimizado para uso móvil; meta inicial de referencia: hasta 15 segundos para una comanda sencilla. |
+| **FIFO verificable** | El servidor asigna folio y orden de recepción; no existe reordenamiento manual. |
+| **Preparación medible** | Registrar inicio y finalización de preparación y calcular duración. |
+| **Entrega trazable** | Registrar quién confirma la entrega y cuándo. |
+| **Cobro confiable** | Registrar uno o varios pagos por comanda, método e importe; calcular saldo y cambio. |
+| **Cierre conciliable** | Corte por jornada con ventas, pagos, cancelaciones y desglose por categoría/producto. |
 
-| Objetivo estratégico | Métrica / KPI de éxito | Impacto operativo esperado |
-|---|---|---|
-| Justicia y orden en plancha (FIFO) | 0% de alteraciones manuales en el orden de entrada de comandas | Eliminación de quejas por prioridad injusta |
-| Velocidad de captura en piso | Tiempo de levantamiento de comanda <= 15 segundos por mesa | Agilidad en horas pico |
-| Control de tiempos de preparación | 100% de órdenes monitoreadas con semáforo SLA automático | Detección visual de cuellos de botella |
-| Conciliación de ventas netas | 100% de cuadre diario neto por categoría, sin propinas | Visibilidad de ventas de productos |
+---
 
-**Precisión financiera:** hasta que exista una confirmación explícita de pago, el indicador representa ventas o pedidos entregados netos, no necesariamente efectivo o dinero efectivamente recaudado.
+## 3. Alcance funcional
 
-## 2. Historias de Usuario de Alto Nivel (Epics)
+### 3.1 Incluido
+* Comandero móvil para meseros: catálogo, categorías, cantidades, modificadores, notas y envío a plancha.
+* Pedidos por folio, sin exigir número de mesa. Se conserva la modalidad *Para llevar*.
+* KDS en tablet con tarjetas completas por comanda, ordenadas por FIFO.
+* Estados separados de preparación, disponibilidad para recoger, entrega, pago y cancelación.
+* Edición controlada de comandas según su posición en la cola.
+* Cancelación con confirmación, motivo y trazabilidad, incluso después de iniciar preparación y antes del pago.
+* Calculadora de cobro con efectivo, transferencia, tarjeta y pagos mixtos.
+* Dashboard de jornada, cierre, reportes por categoría/producto y métricas de preparación.
+* Roles de mesero, taquero y administrador; el administrador puede acceder a todos los módulos sin suplantar identidades.
+* Persistencia offline de comandas pendientes en IndexedDB y sincronización posterior cuando se recupere Internet.
 
-El sistema se desglosa en cuatro épicas funcionales diseñadas para cubrir el ciclo operativo completo dentro de la taquería.
+### 3.2 Fuera de alcance del MVP
+* Pasarela de pago, conexión bancaria y confirmación automática de transferencias o cargos de tarjeta.
+* Servidor local dentro de la taquería para operar la base de datos sin Internet.
+* Gestión obligatoria de mesas, planos del establecimiento o asignación fija de mesas.
+* Modificación retroactiva de comandas cerradas o de jornadas ya cerradas.
+* Contabilidad fiscal, facturación electrónica, nómina o control de inventario completo.
 
-| ID Epic | Módulo operativo | Historia de usuario (alto nivel) | Valor de negocio |
-|---|---|---|---|
-| EP-01 | Comandero móvil (Meseros) | Como mesero, quiero capturar rápidamente en mi celular la mesa o tipo de orden (para llevar), la cantidad de tacos, burritos o bebidas y sus modificadores (con todo, sin cebolla, copia), para enviarlos al instante a cocina sin gritar ni caminar a la plancha. | Reduce errores de comunicación, acelera la toma de pedidos y estandariza cada orden. |
-| EP-02 | Fila digital FIFO (Plancha / Taquero) | Como taquero, quiero visualizar en una tablet en plancha todas las comandas ordenadas estrictamente conforme van siendo aceptadas por el servidor, con un semáforo por tiempo de espera, para preparar primero la comanda que primero ingresó a la cola central. | Elimina el cherry-picking y asegura tiempos de atención justos. |
-| EP-03 | Despacho y tiempos de producción | Como taquero y mesero, quiero marcar una comanda como lista y posteriormente confirmar su entrega, para medir preparación y despacho por separado. | Mantiene la pantalla despejada y genera métricas reales de eficiencia. |
-| EP-04 | Dashboard de corte neto y demanda | Como dueño, quiero consultar el historial de pedidos y los importes netos por categoría, sin propinas, además del ranking de productos más vendidos. | Control operativo y visibilidad de demanda. |
+---
 
-## 3. Reglas de Negocio y Validaciones del Sistema por Módulo
+## 4. Actores y permisos
 
-### 3.1 Módulo A: Comandero Móvil (Interfaz del Mesero)
+| Acción | Mesero | Taquero | Administrador |
+| :--- | :---: | :---: | :---: |
+| Crear comanda | Sí | No | Sí |
+| Consultar comandas activas e historial | Sí | Sí | Sí |
+| Solicitar modificación | Sí, si está habilitada por FIFO | No | No |
+| Editar directamente comanda | No; cambios sujetos a regla de cola | No | No |
+| Marcar preparación iniciada | No | Sí | Sí |
+| Marcar comanda lista | No | Sí | Sí |
+| Confirmar entrega | Sí | No | Sí |
+| Registrar pagos | Sí | No | Sí |
+| Cancelar comanda | Sí, con confirmación y motivo | No | Sí, con confirmación y motivo |
+| Consultar dashboard/cierre | No | No | Sí |
+| Administrar catálogo | No | No | Sí |
+| Consultar históricos | Sí | Sí | Sí |
+| Cerrar jornada | No | No | Sí |
 
-- **RN-A01 (Identificación de origen):** Toda comanda debe asociarse obligatoriamente a un número de mesa activo o etiquetarse explícitamente como `Para Llevar` antes de permitir su envío.
-- **RN-A02 (Estructura de ítems y modificadores):** Cada línea debe seleccionar producto, cantidad (>= 1) y modificadores preconfigurados de toque rápido (`con todo`, `sin cebolla`, `sin cilantro`, `con copia`, `salsa aparte`), más un campo opcional de nota breve.
-- **RN-A03 (Inmutabilidad de prioridad):** El mesero no puede asignar urgencia ni alterar la posición en la fila. El orden central lo determina la recepción confirmada por el servidor.
-- **RN-A04 (Resiliencia ante caídas de Wi-Fi):** Si se pierde la red, el dispositivo conserva la comanda localmente y la sincroniza al recuperar conexión. Una comanda pendiente no se considera aceptada por cocina hasta recibir confirmación del servidor.
-- **RN-A05 (Identificador idempotente):** Cada comanda recibe un `client_order_id` UUID generado en el dispositivo. El servidor impide duplicados mediante una restricción única o mecanismo equivalente.
-- **RN-A06 (Persistencia offline):** Las comandas pendientes se guardan en IndexedDB. LocalStorage puede utilizarse para preferencias no críticas, pero no como cola transaccional principal.
-- **RN-A07 (Visibilidad de sincronización):** La interfaz muestra al menos `Pendiente de sincronizar`, `Sincronizando`, `Aceptada` y `Error`; no debe mostrar como enviada una comanda sin confirmación.
-- **RN-A08 (Reintentos seguros):** Los reintentos conservan el mismo `client_order_id`; un envío repetido no crea una nueva comanda.
+El administrador es el dueño y dispone de acceso a los módulos operativos y administrativos. La selección de un módulo desde su sesión no debe crear una identidad falsa de mesero o taquero: toda acción conserva el usuario real y el rol efectivo en auditoría.
 
-### 3.2 Módulo B: Pantalla de Control en Plancha — KDS
+---
 
-- **RN-B01 (Ordenamiento estricto FIFO):** Las tarjetas se ordenan por `queue_sequence ASC`, asignada por el servidor al aceptar la comanda. `server_received_at` registra la hora oficial. En caso de igualdad de timestamp, la secuencia resuelve el orden.
-- **RN-B02 (Semáforo visual SLA):** Verde: 0–5 min; amarillo: 5 min 01 s–10 min; rojo: más de 10 min. El tiempo se calcula desde la aceptación del servidor (`server_received_at`).
-- **RN-B03 (Separación de preparación y entrega):** El taquero utiliza `Marcar listo`, que registra `ready_at`. El pedido permanece disponible para que el mesero confirme `Entregado`, registrando `delivered_at`. La acción de entrega se limita al rol autorizado.
-- **RN-B04 (Alerta de nueva comanda):** Cada nuevo pedido aceptado en la cola genera una notificación sonora discreta y resalta brevemente la tarjeta.
-- **RN-B05 (Recuperación KDS):** Al recargar o reiniciar la tablet, el tablero consulta las comandas activas al servidor y reconstruye la cola; Realtime funciona como mecanismo de actualización, no como única fuente de persistencia.
-- **RN-B06 (Transiciones válidas):** El backend valida cada cambio de estado y rechaza transiciones no permitidas.
+## 5. Reglas de negocio
 
-### 3.3 Módulo C: Dashboard de Cierre de Caja y Métricas Netas
+### 5.1 Captura y envío
+* Una comanda requiere al menos un artículo con cantidad mayor o igual a uno.
+* Cada artículo conserva nombre, categoría y precio unitario como fotografía histórica al momento de la venta.
+* El mesero puede editar libremente el borrador antes de enviarlo.
+* Al confirmar el envío, el servidor registra la comanda, genera folio de jornada y fija la posición FIFO.
+* Cada envío lleva un identificador UUID idempotente para impedir duplicados por doble toque o reintentos de red.
+* El orden FIFO se determina por la recepción confirmada por el servidor; los registros offline se muestran como pendientes y no ocupan una posición definitiva hasta sincronizarse.
 
-- **RN-C01 (Exclusión total de propinas):** El sistema no captura, calcula ni suma propinas.
-- **RN-C02 (Bitácora cronológica por pedido):** El reporte muestra folio, hora de entrada, hora de salida/entrega, artículos y monto neto.
-- **RN-C03 (Sumatorias independientes por categoría):** Se calculan Total Tacos, Total Burritos, Total Bebidas y Gran Total Neto de la jornada.
-- **RN-C04 (Escalabilidad dinámica del catálogo):** Las categorías y productos pueden administrarse sin modificar fórmulas del dashboard.
-- **RN-C05 (Ranking de productos más vendidos):** Se contabilizan unidades por producto y se ordenan de mayor a menor.
-- **RN-C06 (Definición del indicador):** Mientras no exista confirmación de pago, el dashboard identifica sus totales como ventas/despachos netos, no como dinero recaudado o pagos confirmados.
-- **RN-C07 (Exclusión de cancelaciones):** Las comandas canceladas no suman a los totales, pero permanecen en el historial con motivo, responsable y fecha.
-- **RN-C08 (Base temporal del corte):** El corte de ventas entregadas se agrupa por `delivered_at` y la jornada acordada. Si posteriormente se incorpora registro de pagos, la recaudación se agrupa por `paid_at`.
+### 5.2 Edición según posición FIFO
+* Las posiciones 1 y 2 de la cola activa quedan bloqueadas para modificación porque se consideran dentro de la ventana inmediata de preparación.
+* Las comandas desde la posición 3 en adelante pueden solicitar modificación por el mesero.
+* El servidor valida la posición al momento de ejecutar la solicitud, dentro de una transacción. La interfaz no es la autoridad.
+* Una modificación aceptada conserva el folio y la posición FIFO original; no reinicia su antigüedad ni permite saltar la fila.
+* Si la comanda avanza a posición 1 o 2 antes de que se procese la solicitud, la modificación se rechaza y se informa al mesero.
+* El taquero no modifica comandas. El administrador tampoco edita comandas históricas ni altera registros cerrados.
 
-### 3.4 Módulo D: Administración, seguridad y catálogo
+### 5.3 Preparación, entrega y cancelación
+* El KDS presenta una tarjeta completa por comanda, con todos sus productos, cantidades, modificadores y notas.
+* El taquero puede marcar preparación iniciada y posteriormente marcar `LISTA`.
+* Al marcar `LISTA`, la comanda sale de la cola de preparación activa y pasa a la vista de pedidos listos.
+* El mesero recoge el pedido y confirma `ENTREGADA`. El sistema registra actor y hora.
+* El cliente puede cancelar antes de liquidar la comanda, incluso si ya está en preparación o lista. Se requiere confirmación explícita y motivo.
+* Una cancelación no elimina físicamente la comanda. Si ya había comenzado la preparación, se conserva el costo/registro operativo como desperdicio o preparación cancelada, pero no se contabiliza como venta cobrada.
+* Si una comanda ya fue pagada, una cancelación posterior requiere un flujo administrativo de ajuste o reembolso manual; no se borra el pago original ni se reescribe el histórico.
 
-La administración necesaria para mantener el catálogo y proteger el dashboard se implementa con alcance acotado al sistema.
+### 5.4 Pagos y calculadora
+* Los métodos permitidos son efectivo, transferencia y tarjeta.
+* Una comanda admite uno o varios registros de pago. La suma de pagos confirmados debe cubrir el total antes de marcarla como liquidada.
+* El pago mixto permite distribuir el importe entre métodos; por ejemplo, $100 efectivo y $50 transferencia para una cuenta de $150.
+* Para efectivo, la calculadora recibe el importe entregado por el cliente y muestra `cambio = efectivo recibido menos saldo asignado a efectivo`.
+* Para transferencia y tarjeta, el mesero registra el importe y confirma manualmente que verificó el comprobante o terminal. El sistema no consulta bancos ni procesadores.
+* Se conserva quién registró cada pago, método, importe, hora y referencia opcional no sensible.
+* No se almacenan números completos de tarjeta, NIP, CVV, contraseñas bancarias ni credenciales.
+* Las propinas quedan fuera del cálculo de ventas netas y del corte de caja del producto.
 
-- **RN-D01 (Roles):** Se contemplan `WAITER` (mesero), `COOK` (taquero) y `ADMIN` (administrador).
-- **RN-D02 (Autenticación):** Cada operador accede mediante una identidad individual. El PIN administrativo, si se conserva, será una confirmación adicional y no el único mecanismo de seguridad.
-- **RN-D03 (Autorización):** Las operaciones se validan en backend/base de datos; ocultar controles en frontend no sustituye permisos.
-- **RN-D04 (Seguridad de datos):** Si se utiliza Supabase, las tablas expuestas deben contar con políticas RLS adecuadas. Las claves privilegiadas nunca se publican en frontend.
-- **RN-D05 (Auditoría):** Cancelaciones y modificaciones administrativas relevantes registran actor, fecha, motivo y valores afectados.
+### 5.5 Jornada y cierre
+* La jornada es un periodo operativo, no necesariamente un día calendario. Puede iniciar un jueves y terminar el viernes de madrugada.
+* El administrador ejecuta `CERRAR JORNADA` desde el dashboard. La acción calcula y guarda el resumen, registra fecha/hora de cierre y deja la jornada inmutable.
+* El cierre y la asignación de nuevas comandas deben ser atómicos: una comanda aceptada después del cierre pertenece a la siguiente jornada.
+* No se requiere botón manual de abrir jornada. La siguiente jornada se crea automáticamente al recibirse la primera comanda posterior al cierre.
+* Si el administrador genera una vista previa del dashboard, eso no cierra la jornada; debe existir una acción explícita y confirmada de `CERRAR JORNADA`.
+* El sistema usa la zona horaria `America/Mexico_City` para presentación y límites operativos; los timestamps se almacenan con zona horaria.
 
-## 4. Modelo de datos y reglas de integridad
+---
 
-El modelo lógico conserva las entidades originales `orders`, `products` y `order_items`. Los siguientes campos son recomendaciones de diseño que deben validarse en Sprint 0 antes de crear la base definitiva.
+## 6. Dashboard y métricas
 
-### 4.1 Entidades principales
+| Indicador | Definición |
+| :--- | :--- |
+| **Unidades por producto** | Suma de cantidades de artículos no cancelados y válidos en la jornada. |
+| **Producto más vendido** | Ranking descendente por unidades vendidas, con desglose por categoría. |
+| **Ventas por categoría** | Suma de cantidad × precio histórico por categoría, excluyendo comandas canceladas. |
+| **Total vendido** | Valor de productos vendidos, sin propinas. |
+| **Total cobrado** | Suma de pagos registrados y confirmados manualmente. |
+| **Saldo pendiente** | Total de venta menos pagos aplicados. |
+| **Tiempo de preparación** | Hora `LISTA` menos hora de inicio de preparación; si no existe inicio, se usa recepción como referencia y se identifica como estimado. |
+| **Tiempo hasta entrega** | Hora `ENTREGADA` menos hora `LISTA`. |
+| **Cancelaciones/desperdicio** | Conteo y valor operativo de comandas canceladas, separado de ventas. |
 
-| Entidad | Responsabilidad | Datos relevantes recomendados |
-|---|---|---|
-| `orders` | Encabezado de comanda | `id`, `client_order_id`, `daily_folio`, `queue_sequence`, `status`, `origin`, `server_received_at`, `ready_at`, `delivered_at`, `cancelled_at`, `total_net` |
-| `order_items` | Detalle histórico de productos | `order_id`, `product_id`, `product_name_snapshot`, `category_snapshot`, `unit_price_snapshot`, `quantity`, `modifiers`, `note`, `line_total` |
-| `products` | Catálogo vigente | Nombre, categoría, precio actual, disponibilidad |
-| `profiles` / usuarios | Identidad y rol | Usuario autenticado, rol operativo |
-| `order_events` | Auditoría de transiciones | Comanda, estado anterior/nuevo, actor, fecha, motivo |
+El dashboard debe distinguir siempre ventas, pagos recibidos, saldo pendiente y cancelaciones. No debe presentar una venta como dinero recaudado si no existe un pago registrado.
 
-### 4.2 Integridad
+---
 
-- El servidor asigna folios diarios de forma transaccional; no se calcula el siguiente folio en el navegador.
-- Debe existir unicidad para el folio dentro de la jornada y para `client_order_id`.
-- Los importes usan tipo decimal exacto (`numeric` en PostgreSQL), no `float`.
-- Las cantidades deben ser enteros positivos y una comanda no puede enviarse vacía.
-- Cada ítem conserva nombre, categoría y precio unitario al momento de la venta.
-- Los registros operativos no se borran físicamente para corregir errores; se cancelan y auditan.
-- Se almacena el timestamp en UTC y se presenta en zona `America/Mexico_City`.
-- El negocio debe definir si la jornada es fecha calendario o turno operativo que puede cruzar medianoche.
+## 7. Criterios de aceptación principales
 
-## 5. Ciclo de vida de la comanda
+| ID | Escenario | Resultado verificable |
+| :--- | :--- | :--- |
+| **CA-01** | Enviar carrito vacío | Se bloquea el envío. |
+| **CA-02** | Doble toque/reintento | Se crea una sola comanda por UUID idempotente. |
+| **CA-03** | FIFO | La recepción confirmada por servidor determina el orden. |
+| **CA-04** | Edición posición 1 o 2 | Se rechaza la modificación. |
+| **CA-05** | Edición posición 3 o posterior | Se permite solicitar; servidor vuelve a validar posición. |
+| **CA-06** | Comanda lista | Sale de cola de preparación y aparece en pedidos listos. |
+| **CA-07** | Entrega | Mesero registra actor y hora de entrega. |
+| **CA-08** | Pago mixto | Se registran varios métodos y el saldo se calcula correctamente. |
+| **CA-09** | Efectivo | El cambio se calcula correctamente sin alterar el total de venta. |
+| **CA-10** | Cancelación en preparación | Se conserva historial y se excluye de ventas cobradas. |
+| **CA-11** | Cierre de jornada | Se guarda resumen y siguientes comandas pertenecen a nueva jornada. |
+| **CA-12** | Desconexión | Comanda queda pendiente localmente y se sincroniza sin duplicarse. |
+| **CA-13** | Histórico | Cambios de precio/categoría posteriores no alteran ventas pasadas. |
 
-| Estado | Descripción | Actor |
-|---|---|---|
-| `PENDING_SYNC` | Capturada localmente, pendiente de confirmación del servidor | Sistema/PWA |
-| `QUEUED` | Aceptada por servidor y colocada en FIFO | Backend |
-| `PREPARING` | Preparación iniciada | Taquero |
-| `READY` | Preparación terminada | Taquero |
-| `DELIVERED` | Pedido entregado al cliente | Mesero |
-| `CANCELLED` | Comanda anulada con motivo | Administrador |
+---
 
-`PENDING_SYNC` vive inicialmente en el dispositivo y no forma parte de la cola central. Las alertas SLA son indicadores visuales derivados del tiempo y no estados persistentes independientes.
+## 8. Supuestos y decisiones pendientes de validación técnica
+* Los umbrales SLA originales (verde `0–5 min`, amarillo `>5–10 min`, rojo `>10 min`) se conservan como parámetros iniciales y podrán ajustarse.
+* La conexión principal será Internet mediante módem; el respaldo será hotspot móvil con datos. Una red Wi-Fi local sin Internet no puede alcanzar Vercel ni Neon.
+* El almacenamiento offline cubre captura pendiente; no equivale a operación multiusuario completamente autónoma sin Internet.
+* La tecnología concreta de realtime se seleccionará en el diseño técnico y se validará con una prueba de despliegue en Vercel antes de comprometer el proveedor.
+* Las mesas no son requisito ni identificador operativo; el folio de comanda es el identificador visible principal.
 
-### 5.1 Marcas de tiempo
+---
 
-- `server_received_at`: aceptación del servidor y origen del SLA/FIFO temporal.
-- `preparation_started_at`: inicio de preparación.
-- `ready_at`: fin de preparación.
-- `delivered_at`: entrega al cliente.
-- `cancelled_at`: cancelación.
-
-## 6. Criterios de Aceptación Funcionales
-
-Se conservan los escenarios originales y se amplían para cubrir los riesgos identificados.
-
-| ID | Módulo | Escenario / condición de prueba | Resultado esperado |
-|---|---|---|---|
-| CA-01 | Comandero | Envío sin mesa/Para Llevar o carrito vacío | Bloquea envío y conserva ítems |
-| CA-02 | FIFO | A envía 7 tacos antes que B envíe 1 burrito | La secuencia del servidor coloca A primero |
-| CA-03 | Realtime | Comanda confirmada con red estable | Aparece en KDS sin recargar; objetivo de latencia a validar |
-| CA-04 | Offline | Se pierde Wi-Fi al enviar y luego vuelve | Se conserva localmente, se reintenta y se confirma sin duplicar |
-| CA-05 | SLA | Comanda supera 5:01 y 10:01 min | Cambia de verde a amarillo y rojo según umbrales |
-| CA-06 | Despacho | Taquero marca pedido listo | Sale de la cola de preparación y registra `ready_at`; no se considera entregado |
-| CA-07 | Corte neto | Se entregan 10 órdenes y existen propinas en efectivo | Totales por categoría sin propinas; indicador rotulado como ventas/despachos netos |
-| CA-08 | Demanda | Se venden 45 pastor, 30 suadero y 20 refrescos | Ranking correcto por unidades |
-| CA-09 | Idempotencia | El mismo UUID se envía repetidamente | Se crea una sola comanda |
-| CA-10 | FIFO concurrente | Dos dispositivos envían simultáneamente | Secuencia única y orden determinista asignado por servidor |
-| CA-11 | Estados | Taquero marca listo y mesero confirma entrega | Se registran `ready_at` y `delivered_at` por separado |
-| CA-12 | Permisos | Usuario intenta operación fuera de su rol | Backend rechaza la operación |
-| CA-13 | Auditoría | Administrador cancela una comanda | Se conserva motivo, actor y fecha; no suma al corte |
-| CA-14 | Folios | Dos comandas se registran simultáneamente | No se repiten folios dentro de la jornada |
-| CA-15 | Precio histórico | Se modifica precio de producto tras una venta | La comanda anterior conserva su precio original |
-| CA-16 | Recuperación KDS | Tablet se reinicia | Recupera comandas activas desde servidor |
-| CA-17 | Jornada | Se consulta corte en cambio de fecha/turno | Se aplica la definición de jornada y zona horaria acordadas |
-
-## 7. Requisitos no funcionales
-
-- **Consistencia:** el servidor es la fuente de verdad para estados, secuencia FIFO, folios y totales.
-- **Idempotencia:** reintentos de red no crean comandas duplicadas.
-- **Disponibilidad operativa:** una caída temporal de red no debe borrar la captura local.
-- **Recuperación:** KDS y dashboard reconstruyen información desde la base persistente.
-- **Seguridad:** autenticación y permisos aplicados en backend/base de datos.
-- **Usabilidad:** controles táctiles legibles en celular y tablet.
-- **Auditoría:** las acciones relevantes conservan actor y marca temporal.
-- **Rendimiento:** la latencia objetivo de Realtime debe medirse en el entorno real y acordarse como criterio de aceptación; el objetivo inicial es menos de un segundo en red estable.
-
-## 8. Decisión de stack tecnológico
-
-| Componente | Tecnología propuesta | Justificación |
-|---|---|---|
-| Frontend | HTML5, CSS3, JavaScript Vanilla | Ligero y suficiente |
-| Aplicación | PWA | Acceso desde celular y tablet |
-| Base de datos | PostgreSQL (Supabase) | Integridad relacional |
-| Backend | Supabase Auth, Database y funciones/RPC cuando aplique | Reduce infraestructura propia |
-| Tiempo real | Supabase Realtime | Sincronización entre dispositivos |
-| Offline | IndexedDB | Cola local estructurada |
-| Versionado | Git / GitHub | Trazabilidad |
-| Hosting | Hosting estático compatible | Separación frontend/backend |
-
-FastAPI y WebSockets propios quedan fuera de la primera implementación, salvo aprobación explícita de un cambio técnico justificado. Las operaciones críticas de asignación de folio, secuencia e idempotencia deben ejecutarse de forma transaccional en servidor/base de datos.
-
-## 9. Alcance y exclusiones
-
-### Incluido
-- Comandero móvil para meseros.
-- KDS para cocina.
-- Flujo de preparación y entrega.
-- FIFO central.
-- Sincronización en tiempo real.
-- Persistencia y reintento offline básico.
-- Dashboard de ventas netas y demanda.
-- Catálogo y roles necesarios.
-- Pruebas, despliegue y documentación del sistema de comandas.
-
-### Excluido
-- Menú digital QR y pagos/transferencias del proyecto independiente de menú.
-- Portal de pedidos a domicilio.
-- Pasarelas de pago o conciliación bancaria automática.
-- Gestión de propinas.
-- Hardware y conectividad física.
-- Funcionalidades nuevas no descritas en este PRD.
-
-Cualquier ampliación requiere evaluación y aprobación previa mediante control de cambios.
-
-## 10. Entregas y aceptación
-
-El proyecto se organiza en entregas incrementales. Cada entrega requiere demostración y validación contra sus criterios de aceptación. La aprobación del responsable del proyecto es requisito para integrar cambios y avanzar al siguiente alcance.
-
-### Definition of Done
-- Funcionalidad implementada conforme al alcance aprobado.
-- Validaciones de negocio completas.
-- Pruebas funcionales satisfactorias.
-- Integridad de datos comprobada.
-- Interfaz responsive en dispositivos objetivo.
-- Documentación actualizada.
-- Revisión y autorización del responsable del proyecto antes de integrar cambios.
-
-## 11. Control de cambios
-
-Las aclaraciones que resuelven ambigüedades de requisitos se incorporan en esta versión. Una funcionalidad que incremente el alcance, costo o tiempo requiere:
-1. Descripción del cambio.
-2. Impacto técnico y comercial.
-3. Aprobación del cliente y responsable del proyecto.
-4. Actualización de PRD/flujo antes de implementar.
+## 9. Control de alcance y autorización
+Este documento actualiza el PRD funcional para el Sprint 0. Cualquier función nueva, cambio de reglas o ampliación posterior debe revisarse y autorizarse antes de incorporarse al desarrollo. La documentación no autoriza por sí sola cambios sobre el repositorio o la infraestructura.

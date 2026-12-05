@@ -1,185 +1,181 @@
-# Diagnóstico técnico y plan de mejoras — Sistema de Comandas Los Pepes
+# ARQUITECTURA TÉCNICA
+**Sistema de Comandas Los Pepes — Diseño de solución**  
+*Versión 1.0 | Sprint 0 | 04 de diciembre de 2026*
 
-**Documento:** Diagnóstico técnico complementario  
-**Proyecto:** Sistema de Comandas en Tiempo Real (KDS FIFO)  
-**Versión:** 1.0  
-**Estado:** Preparación técnica previa al desarrollo  
-**Alcance:** Revisión de riesgos técnicos y reglas de negocio. No autoriza cambios de código ni ampliaciones de alcance.
+---
 
-## 1. Propósito
+## 1. Propósito y alcance
+Definir la arquitectura técnica objetivo para implementar el PRD v3.0. La arquitectura prioriza el ecosistema conocido por el equipo y mantiene Vercel como plataforma obligatoria de despliegue. No se introduce Railway.
 
-Este documento consolida los puntos débiles identificados en el PRD Growth v2.0 y en los User & System Flows v2.0, junto con las soluciones recomendadas. Su objetivo es que las decisiones queden documentadas antes de iniciar la implementación correspondiente al Hito 1.
+---
 
-Se conserva el alcance funcional existente. Las recomendaciones siguientes precisan reglas, resuelven ambigüedades y agregan controles necesarios para que el sistema sea consistente y verificable.
+## 2. Stack tecnológico acordado
 
-## 2. Hallazgos y soluciones
+| Capa | Tecnología | Responsabilidad |
+| :--- | :--- | :--- |
+| **Aplicación web** | Astro | Rutas, páginas, layouts y endpoints de servidor. |
+| **Lenguaje** | TypeScript | Contratos, tipos de dominio y validación estática. |
+| **UI** | HTML semántico + CSS | Interfaces responsive para móvil, tablet y escritorio. |
+| **Base de datos** | Neon PostgreSQL | Persistencia relacional y transacciones. |
+| **Hosting/despliegue** | Vercel | Build, despliegue, dominios y funciones server-side compatibles. |
+| **PWA** | Service Worker | Cache de recursos estáticos e instalación. |
+| **Offline** | IndexedDB | Bandeja local de comandas no confirmadas. |
+| **Realtime** | Pendiente de spike técnico | Canal de eventos compatible con despliegue Vercel; no se asumirá un servidor WebSocket persistente dentro de funciones serverless. |
+| **Repositorio** | GitHub | Control de versiones, revisiones y despliegues. |
 
-### P1. FIFO y sincronización offline — Crítico
+Neon es el proveedor PostgreSQL; Vercel es el proveedor de despliegue. Son servicios complementarios. El dominio existente se conserva en Vercel.
 
-**Situación detectada:** los documentos mencionan almacenamiento local y reenvío automático, pero conservar `timestamp_local` no permite garantizar un orden global cuando dos o más dispositivos trabajan desconectados. Los relojes de los celulares pueden diferir y una comanda offline no puede ocupar de forma definitiva una posición en la cola central hasta ser recibida por el servidor.
+---
 
-**Solución propuesta:**
-- Generar un `client_order_id` UUID en el dispositivo antes de guardar o enviar la comanda.
-- Guardar las comandas pendientes en IndexedDB. No usar LocalStorage como cola transaccional principal.
-- Al recibir una comanda, el backend asigna `server_received_at` y una secuencia monotónica de recepción (`queue_sequence`).
-- Ordenar la cola central por `queue_sequence` ascendente. `server_received_at` queda como marca temporal oficial y dato de auditoría.
-- Implementar idempotencia mediante restricción única sobre `client_order_id`; reintentar el mismo envío no debe crear otra comanda.
-- Mostrar estados visibles: pendiente de sincronización, sincronizando, aceptada por servidor y error de sincronización.
-- La hora local puede conservarse como dato informativo, nunca como fuente de verdad FIFO.
+## 3. Arquitectura lógica
 
-**Regla operativa:** las comandas capturadas offline se incorporan a la cola en el orden en que el servidor las recibe. No es técnicamente posible garantizar el orden real de captura entre dispositivos desconectados sin una autoridad central disponible.
+```text
+Mesero PWA ──HTTPS──> Astro API en Vercel ──TLS/SQL──> Neon PostgreSQL
+       │                         │
+       └── IndexedDB             └── Evento realtime ──> KDS / Dashboard
 
-**Criterios de aceptación adicionales:**
-1. Un mismo `client_order_id` enviado varias veces produce una sola comanda.
-2. La cola se ordena por `queue_sequence`, incluso si dos registros comparten timestamp.
-3. Una comanda offline no aparece como aceptada por cocina hasta recibir confirmación del servidor.
-4. La reconexión reintenta los pendientes sin duplicar registros.
+KDS Tablet ──HTTPS/API──> Astro API ──> Neon PostgreSQL
+Dashboard Admin ──HTTPS/API──> Astro API ──> Neon PostgreSQL
+```
 
-### P2. Estados de la comanda — Crítico
+La base de datos es la fuente de verdad. Los eventos realtime solo notifican cambios; una pantalla que se reconecta debe consultar nuevamente el estado actual desde la API.
 
-**Situación detectada:** `LISTO_ENTREGADO` combina la finalización de preparación con la entrega al cliente. Esto impide medir por separado los tiempos de cocina y despacho, y asigna al taquero una acción que puede corresponder al mesero.
+---
 
-**Solución propuesta:** separar el estado operativo de la sincronización y el ciclo de vida de la comanda.
+## 4. Decisión de comunicación en tiempo real
+No se presupone que una función serverless de Vercel pueda mantener conexiones WebSocket persistentes como un servidor tradicional. Antes de seleccionar proveedor se realizará una prueba técnica con las opciones compatibles con Vercel (servicio administrado de realtime, WebSocket gestionado o SSE/polling como respaldo).
 
-| Estado | Responsable / origen | Significado |
-|---|---|---|
-| `PENDING_SYNC` | PWA del mesero | Capturada localmente, aún no confirmada por servidor |
-| `QUEUED` | Backend | Aceptada y asignada a la cola FIFO |
-| `PREPARING` | Taquero | Preparación iniciada |
-| `READY` | Taquero | Preparación terminada; pendiente de entrega |
-| `DELIVERED` | Mesero | Pedido entregado al cliente |
-| `CANCELLED` | Administrador autorizado | Comanda anulada con motivo y auditoría |
+* **Requisito:** publicar evento de comanda creada, modificada, lista, entregada, cancelada y jornada cerrada.
+* **Requisito:** reconexión con resincronización desde API.
+* **Requisito:** autenticación/autorización de canales; no exponer credenciales de base de datos al navegador.
+* **Requisito:** el backend confirma la transacción en PostgreSQL antes de emitir el evento.
+* **Requisito:** si realtime falla, el KDS debe poder recuperar la cola mediante consulta API y un mecanismo de respaldo.
 
-`PENDING_SYNC` es un estado de sincronización local y no debe confundirse con un estado persistido centralmente antes de que exista conexión.
+---
 
-**Marcas de tiempo recomendadas:** `server_received_at`, `preparation_started_at`, `ready_at`, `delivered_at`, `cancelled_at`. `completed_at` puede mantenerse temporalmente por compatibilidad documental, pero debe definirse si representa `ready_at` o `delivered_at`; se recomienda sustituir su uso ambiguo por las marcas específicas.
+## 5. Módulos de aplicación
 
-**Criterios de aceptación adicionales:**
-1. Marcar una comanda como `READY` no la registra como entregada.
-2. Solo un rol autorizado puede marcar `DELIVERED`.
-3. Las transiciones no permitidas son rechazadas por el backend.
-4. Cada transición registra actor, fecha y estado anterior/nuevo.
+| Módulo | Responsabilidad |
+| :--- | :--- |
+| **Auth** | Sesiones, identidad, roles y autorización server-side. |
+| **Comandero** | Catálogo, carrito, modificadores, borradores y envío idempotente. |
+| **Orders API** | Creación, consulta, edición solicitada, cancelación y estados. |
+| **KDS** | Cola FIFO, ventana de preparación, tarjetas completas y pedidos listos. |
+| **Delivery** | Confirmación de entrega y trazabilidad. |
+| **Payments** | Pagos parciales/múltiples, cambio, saldo y confirmación manual. |
+| **Shifts** | Jornadas, cierre atómico y snapshots del dashboard. |
+| **Reports** | Ventas por categoría/producto, pagos, tiempos y cancelaciones. |
+| **Audit** | Registro inmutable de eventos y actor. |
 
-### P3. Control financiero y significado de “neto” — Crítico
+---
 
-**Situación detectada:** el PRD denomina “cobrados” o “recaudados” a pedidos que se suman al corte al pulsar `Listo / Entregado`. La finalización de preparación o entrega no demuestra que el pago haya sido recibido.
+## 6. Identidad, roles y acceso
+* Las credenciales identifican a una persona/cuenta; los roles determinan permisos.
+* El administrador puede abrir vistas operativas desde la misma sesión, sin cerrar sesión ni crear una identidad ficticia.
+* El servidor valida permisos en cada endpoint. Ocultar botones en frontend no constituye seguridad.
+* El usuario que ejecuta la acción queda registrado en auditoría, incluso cuando el administrador usa el módulo de mesero o KDS.
+* Se recomienda PIN corto de reautenticación para acciones sensibles (cancelar, cerrar jornada o registrar ajustes), sujeto a diseño de UX y seguridad.
 
-**Solución propuesta:**
-- Diferenciar venta generada, preparación, entrega, pago confirmado y cancelación.
-- Definir el reporte actual como **resumen de ventas/despachos netos**, no como efectivo recaudado, mientras no exista captura o conciliación de pagos.
-- Si el negocio desea registrar pagos, agregar `payment_status` (por ejemplo `PENDING`, `PAID`, `REFUNDED`) y `paid_at`, además de quién confirmó el pago y el método, si el cliente lo autoriza.
-- Mantener la regla original de no capturar ni sumar propinas.
-- Excluir pedidos cancelados de los totales, conservando su historial.
-- Definir si el corte se calcula por fecha de creación, entrega o pago. Para ventas entregadas, se recomienda agrupar por `delivered_at`; para recaudación, por `paid_at`.
+---
 
-**Criterios de aceptación adicionales:**
-1. Una comanda `READY` no se considera automáticamente pagada.
-2. Un pedido cancelado no suma al corte.
-3. Los reportes distinguen ventas/despachos de pagos confirmados.
-4. Propinas permanecen excluidas del cálculo.
+## 7. Estrategia offline y conectividad
 
-### P4. Seguridad, autenticación y permisos — Alta
+### 7.1 Comportamiento esperado
+1. El cliente intenta enviar la comanda por HTTPS.
+2. Si no hay conexión, guarda el payload y un UUID idempotente en IndexedDB.
+3. La interfaz muestra estado `PENDIENTE DE SINCRONIZAR`; no muestra folio definitivo ni confirma recepción en cocina.
+4. Al recuperar conectividad, reintenta el envío.
+5. El servidor valida el UUID; si ya fue procesado, devuelve la comanda existente en lugar de crear otra.
+6. Al recibir confirmación, la app actualiza el estado local y elimina la tarea pendiente.
 
-**Situación detectada:** el flujo protege el dashboard mediante un PIN administrativo, pero no define autenticación individual ni autorización en servidor.
+### 7.2 Límites
+Un hotspot móvil sirve como respaldo únicamente si tiene datos móviles y acceso a Internet. Una red Wi-Fi local aislada puede conectar dispositivos entre sí, pero no permite llegar a Vercel o Neon. El MVP no incluirá un servidor local ni una base de datos autónoma dentro del establecimiento.
 
-**Solución propuesta:**
-- Usar autenticación individual para cada persona que opere el sistema.
-- Definir roles: `WAITER`, `COOK`, `ADMIN`.
-- Aplicar permisos mínimos por operación y validar autorización en backend/base de datos; ocultar botones en frontend no es un control de seguridad.
-- Si se utiliza Supabase, habilitar RLS en tablas expuestas y crear políticas por rol y operación.
-- No incluir claves `service_role` ni secretos en el frontend.
-- Registrar cancelaciones, cambios de productos/precios relevantes y acciones administrativas en una bitácora.
-- El PIN puede mantenerse como confirmación adicional para operaciones sensibles, no como sustituto de autenticación.
+---
 
-**Criterios de aceptación adicionales:**
-1. Un mesero no puede modificar estados exclusivos de cocina o administración.
-2. Un taquero no puede consultar ni alterar configuración financiera.
-3. Un usuario no autenticado no puede consultar comandas ni dashboard.
-4. Las políticas de seguridad se prueban directamente contra la base de datos/API.
+## 8. Seguridad y protección de datos
+* Credenciales de Neon solo en variables de entorno server-side de Vercel.
+* Separar variables de desarrollo, preview y producción.
+* Usar TLS y consultas parametrizadas.
+* Validar tipos, cantidades, precios y transiciones de estado en backend.
+* Aplicar autorización por rol y auditoría de operaciones sensibles.
+* No guardar datos completos de tarjeta ni credenciales bancarias.
+* Limitar datos personales del cliente a lo estrictamente necesario.
+* Configurar backups de Neon y probar periódicamente restauración.
 
-### P5. Integridad de datos y reglas de jornada — Alta
+---
 
-**Situación detectada:** se describen `orders`, `products` y `order_items`, pero faltan decisiones de integridad para folios concurrentes, precios históricos, jornada y auditoría.
+## 9. Integridad y concurrencia
+* Creación de comanda, asignación de folio y vínculo con jornada deben ejecutarse en una transacción.
+* El cierre de jornada debe bloquear nuevas asignaciones a esa jornada y producir el snapshot de forma atómica.
+* La regla de bloqueo de las dos primeras comandas se valida en servidor con bloqueo/aislamiento transaccional adecuado.
+* Los cambios de estado deben validar el estado anterior permitido.
+* Los importes se almacenan en `NUMERIC`/`DECIMAL`, nunca en punto flotante binario.
+* El total de comanda se calcula en servidor con precios vigentes al momento de crearla; el navegador no es autoridad financiera.
 
-**Solución propuesta:**
-- Generar folios diarios en servidor con operación transaccional y restricción única; nunca calcular el siguiente folio leyendo el máximo desde el cliente.
-- Definir zona horaria del negocio: `America/Mexico_City`, almacenando timestamps en UTC y presentándolos en hora local.
-- Definir qué significa “jornada”: fecha calendario o turno operativo. Si el servicio cruza medianoche, el negocio debe decidir a qué jornada pertenece la venta.
-- Guardar en cada `order_item` una copia de `product_name`, `unit_price` y categoría al momento de la venta. Los cambios posteriores al catálogo no alteran tickets históricos.
-- Usar tipos numéricos exactos para importes (por ejemplo `numeric` en PostgreSQL), no punto flotante.
-- Aplicar claves foráneas, restricciones `CHECK`, cantidades positivas y reglas para evitar órdenes vacías.
-- Conservar cancelaciones y cambios mediante estado y bitácora; evitar borrado físico de operaciones.
-- Definir política de respaldo y retención antes de producción.
+---
 
-**Criterios de aceptación adicionales:**
-1. Dos comandas simultáneas no reciben el mismo folio dentro de la jornada.
-2. Cambiar el precio de un producto no modifica pedidos anteriores.
-3. No se aceptan cantidades menores a uno ni comandas sin artículos.
-4. La fecha de corte usa una única zona horaria y una definición acordada de jornada.
+## 10. Observabilidad y operación
+* Registrar errores de API, fallos de sincronización y desconexiones realtime.
+* Mostrar indicadores de estado: conectado, sin conexión, pendientes de sincronizar y último sync.
+* Monitorear latencia de recepción de comanda y entrega de eventos.
+* Configurar alertas de errores de producción y límites de consumo.
+* Disponer de entornos Preview/Staging y Production separados.
+* Definir procedimiento de rollback de despliegue y recuperación de backup.
 
-### P6. Pruebas operativas y resiliencia — Alta
+---
 
-**Situación detectada:** los criterios existentes cubren FIFO, Realtime, offline, SLA y cierre, pero no forman todavía una matriz completa de pruebas multi-dispositivo y recuperación.
+## 11. Estructura de proyecto sugerida
 
-**Solución propuesta:** probar como mínimo tres clientes simultáneos: celular del mesero, tablet KDS y equipo administrativo.
+```text
+src/
+  components/
+    shared/
+    order/
+    kds/
+    payments/
+  layouts/
+  pages/
+    api/
+      auth/
+      orders/
+      payments/
+      shifts/
+      reports/
+    mesero/
+    kds/
+    admin/
+  lib/
+    auth/
+    db/
+    validation/
+    realtime/
+    offline/
+    domain/
+  styles/
+  types/
+  middleware.ts
+```
 
-| Escenario | Resultado esperado |
-|---|---|
-| Dos comandas simultáneas | Secuencia central única y orden determinista |
-| Pérdida de Wi-Fi | Pendiente local visible, sin falsa confirmación |
-| Reconexión | Reenvío idempotente sin duplicados |
-| Doble toque | Una sola comanda |
-| Cierre/reapertura de PWA | Pendientes persistidos en IndexedDB |
-| Reinicio de tablet | KDS recupera la cola desde servidor |
-| Cancelación | Motivo, actor y fecha auditables |
-| Cambio de precio | Tickets históricos intactos |
-| Cierre de jornada | Totales reproducibles y sin duplicados |
-| Sesión expirada | Operaciones protegidas requieren autenticación |
+La estructura es una guía inicial; no obliga a introducir capas o abstracciones innecesarias. Se ajustará al repositorio real antes de implementar.
 
-**Criterio de aceptación global:** ninguna comanda confirmada por servidor se pierde; los reintentos no generan duplicados; los estados y totales pueden reconstruirse desde los datos persistidos.
+---
 
-## 3. Decisión de stack recomendada
+## 12. Prueba técnica obligatoria antes de Sprint 3
 
-El README original menciona Supabase y FastAPI como alternativas simultáneas. Para evitar duplicar backend, autenticación y sincronización, se recomienda elegir una sola ruta para esta primera versión.
+| Prueba | Criterio de salida |
+| :--- | :--- |
+| **Deploy en Vercel** | API y variables de entorno operan en Preview y Production. |
+| **Realtime** | KDS recibe evento en tiempo real y resincroniza al reconectar. |
+| **Concurrencia FIFO** | Dos meseros crean comandas simultáneamente sin folios duplicados ni inversión arbitraria. |
+| **Cierre concurrente** | No se asignan comandas a jornada ya cerrada. |
+| **Offline** | Reintentos no duplican comandas. |
 
-| Capa | Decisión recomendada | Motivo |
-|---|---|---|
-| Interfaz | HTML, CSS y JavaScript | Ligera y suficiente para el alcance |
-| Aplicación | PWA | Uso desde celular y tablet |
-| Base de datos | PostgreSQL administrado por Supabase | Transacciones e integridad relacional |
-| Backend | Supabase (Auth, Database y funciones/RPC cuando se requiera lógica transaccional) | Menor carga de infraestructura |
-| Tiempo real | Supabase Realtime | Actualización entre dispositivos |
-| Offline | IndexedDB | Persistencia estructurada de pendientes |
-| Versionado | Git y GitHub | Historial y revisión de cambios |
-| Hosting frontend | Servicio estático compatible | Separación del frontend y backend |
+---
 
-FastAPI queda como alternativa futura únicamente si una necesidad concreta justifica un backend propio. No se propone introducir Docker, microservicios o infraestructura adicional en esta etapa.
-
-**Condición previa a implementar:** validar en una prueba técnica que el mecanismo elegido de Supabase permite asignar la secuencia FIFO, crear folios concurrentes e imponer idempotencia mediante operaciones transaccionales. La lógica crítica no debe depender de una secuencia de llamadas independientes desde el navegador.
-
-## 4. Ajustes de consistencia documental
-
-1. Sustituir el botón único `LISTO / ENTREGADO` por acciones separadas: `MARCAR LISTO` y `CONFIRMAR ENTREGA`.
-2. Mantener el FIFO, pero precisar que el orden garantizado es el de recepción confirmada por el servidor.
-3. Sustituir “dinero recaudado” por “ventas netas/despachos netos” cuando no exista confirmación de pago.
-4. Mantener la exclusión de propinas.
-5. Aclarar que el almacenamiento offline local no equivale a una comanda aceptada por cocina.
-6. Mantener los cuatro módulos/épicas originales y sus objetivos.
-7. Documentar los permisos y la auditoría sin convertir el proyecto en una arquitectura sobredimensionada.
-
-## 5. Alcance y control de cambios
-
-Este diagnóstico no modifica el precio aceptado ni autoriza trabajo adicional por sí mismo. Las recomendaciones que aclaren requisitos existentes deben incorporarse a los documentos. Si durante el desarrollo una recomendación implica una funcionalidad nueva no contemplada en la cotización aceptada —por ejemplo, conciliación de pagos, exportaciones avanzadas o reportes adicionales— debe evaluarse y aprobarse mediante control de cambios antes de implementarse.
-
-## 6. Criterio de aprobación previo al código
-
-Antes de iniciar el desarrollo del Hito 1 deben quedar acordados:
-- El orden FIFO basado en recepción del servidor.
-- Los estados y responsables de transición.
-- El significado del corte neto y si habrá confirmación de pago.
-- Los roles y permisos.
-- La definición de jornada y folio.
-- La ruta tecnológica definitiva basada en Supabase.
-- Los escenarios mínimos de prueba.
-
-La implementación queda sujeta al flujo de autorización del responsable del proyecto. Ningún cambio de código, alcance o arquitectura se integra sin su revisión y aprobación.
+## 13. Decisiones explícitas
+* Se mantiene Vercel; Railway queda fuera de la arquitectura acordada.
+* Neon será el PostgreSQL administrado.
+* No se añade framework frontend adicional por defecto.
+* No se implementa servidor local en el MVP.
+* El proveedor realtime se decide mediante prueba técnica, no por suposición.
