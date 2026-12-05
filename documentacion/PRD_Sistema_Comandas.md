@@ -169,9 +169,9 @@ El dashboard debe distinguir siempre ventas, pagos recibidos, saldo pendiente y 
 
 ## 8. Supuestos y decisiones pendientes de validación técnica
 * Los umbrales SLA originales (verde `0–5 min`, amarillo `>5–10 min`, rojo `>10 min`) se conservan como parámetros iniciales y podrán ajustarse.
-* La conexión principal será Internet mediante módem; el respaldo será hotspot móvil con datos. Una red Wi-Fi local sin Internet no puede alcanzar Vercel ni Neon.
+* La conexión principal será Internet mediante módem; el respaldo será hotspot móvil con datos. Una red Wi-Fi local sin Internet no puede alcanzar Vercel ni Supabase.
 * El almacenamiento offline cubre captura pendiente; no equivale a operación multiusuario completamente autónoma sin Internet.
-* La tecnología concreta de realtime se seleccionará en el diseño técnico y se validará con una prueba de despliegue en Vercel antes de comprometer el proveedor.
+* Supabase Realtime será el servicio previsto para notificar cambios a mesero y KDS; su autorización, latencia, reconexión y comportamiento bajo concurrencia deberán validarse mediante un spike técnico en el entorno Vercel/Supabase.
 * Las mesas no son requisito ni identificador operativo; el folio de comanda es el identificador visible principal.
 
 ---
