@@ -5,7 +5,7 @@
 ---
 
 ## 1. Propósito y alcance
-Definir la arquitectura técnica objetivo para implementar el PRD v3.0. La arquitectura prioriza el ecosistema conocido por el equipo y mantiene Vercel como plataforma obligatoria de despliegue. No se introduce Railway.
+Definir la arquitectura técnica objetivo para implementar el PRD v3.0. La arquitectura mantiene Vercel como plataforma obligatoria de despliegue y utiliza Supabase como servicio administrado de PostgreSQL, autenticación y comunicación en tiempo real. No se requiere un servidor WebSocket propio en Railway.
 
 ---
 
@@ -16,14 +16,14 @@ Definir la arquitectura técnica objetivo para implementar el PRD v3.0. La arqui
 | **Aplicación web** | Astro | Rutas, páginas, layouts y endpoints de servidor. |
 | **Lenguaje** | TypeScript | Contratos, tipos de dominio y validación estática. |
 | **UI** | HTML semántico + CSS | Interfaces responsive para móvil, tablet y escritorio. |
-| **Base de datos** | Neon PostgreSQL | Persistencia relacional y transacciones. |
+| **Base de datos** | Supabase PostgreSQL | Persistencia relacional y transacciones. |
 | **Hosting/despliegue** | Vercel | Build, despliegue, dominios y funciones server-side compatibles. |
 | **PWA** | Service Worker | Cache de recursos estáticos e instalación. |
 | **Offline** | IndexedDB | Bandeja local de comandas no confirmadas. |
-| **Realtime** | Pendiente de spike técnico | Canal de eventos compatible con despliegue Vercel; no se asumirá un servidor WebSocket persistente dentro de funciones serverless. |
+| **Autenticación** | Supabase Auth | Identidad y sesiones; los roles operativos de mesero, taquero y administrador se mantienen en el modelo de la aplicación. |\n| **Realtime** | Supabase Realtime | Suscripción a cambios/eventos de PostgreSQL para actualizar KDS y vistas operativas; requiere spike técnico de autorización, latencia y reconexión. |
 | **Repositorio** | GitHub | Control de versiones, revisiones y despliegues. |
 
-Neon es el proveedor PostgreSQL; Vercel es el proveedor de despliegue. Son servicios complementarios. El dominio existente se conserva en Vercel.
+Supabase proporciona PostgreSQL, Auth y Realtime; Vercel conserva el hosting, despliegue y ejecución de Astro. Son servicios complementarios. El dominio existente se conserva en Vercel.
 
 ---
 
@@ -38,7 +38,7 @@ KDS Tablet ──HTTPS/API──> Astro API ──> Neon PostgreSQL
 Dashboard Admin ──HTTPS/API──> Astro API ──> Neon PostgreSQL
 ```
 
-La base de datos es la fuente de verdad. Los eventos realtime solo notifican cambios; una pantalla que se reconecta debe consultar nuevamente el estado actual desde la API.
+Supabase PostgreSQL es la fuente de verdad. Supabase Realtime notifica cambios confirmados; una pantalla que se reconecta debe consultar nuevamente el estado actual desde la API.
 
 ---
 
@@ -48,7 +48,7 @@ No se presupone que una función serverless de Vercel pueda mantener conexiones 
 * **Requisito:** publicar evento de comanda creada, modificada, lista, entregada, cancelada y jornada cerrada.
 * **Requisito:** reconexión con resincronización desde API.
 * **Requisito:** autenticación/autorización de canales; no exponer credenciales de base de datos al navegador.
-* **Requisito:** el backend confirma la transacción en PostgreSQL antes de emitir el evento.
+* **Requisito:** las notificaciones deben corresponder a cambios confirmados en PostgreSQL; no se debe anunciar una comanda antes de confirmar su transacción.
 * **Requisito:** si realtime falla, el KDS debe poder recuperar la cola mediante consulta API y un mecanismo de respaldo.
 
 ---
@@ -94,14 +94,14 @@ Un hotspot móvil sirve como respaldo únicamente si tiene datos móviles y acce
 ---
 
 ## 8. Seguridad y protección de datos
-* Credenciales de Neon solo en variables de entorno server-side de Vercel.
+* Claves privilegiadas de Supabase solo en variables de entorno server-side de Vercel; nunca exponer `service_role` en el navegador.\n* Aplicar políticas RLS a las tablas expuestas por la API de Supabase. Las operaciones privilegiadas se ejecutan exclusivamente desde el backend y con autorización explícita.
 * Separar variables de desarrollo, preview y producción.
 * Usar TLS y consultas parametrizadas.
 * Validar tipos, cantidades, precios y transiciones de estado en backend.
 * Aplicar autorización por rol y auditoría de operaciones sensibles.
 * No guardar datos completos de tarjeta ni credenciales bancarias.
 * Limitar datos personales del cliente a lo estrictamente necesario.
-* Configurar backups de Neon y probar periódicamente restauración.
+* Configurar backups de Supabase y probar periódicamente restauración.
 
 ---
 
@@ -166,7 +166,7 @@ La estructura es una guía inicial; no obliga a introducir capas o abstracciones
 | Prueba | Criterio de salida |
 | :--- | :--- |
 | **Deploy en Vercel** | API y variables de entorno operan en Preview y Production. |
-| **Realtime** | KDS recibe evento en tiempo real y resincroniza al reconectar. |
+| **Supabase Realtime** | KDS recibe evento autorizado en tiempo real y resincroniza al reconectar. |
 | **Concurrencia FIFO** | Dos meseros crean comandas simultáneamente sin folios duplicados ni inversión arbitraria. |
 | **Cierre concurrente** | No se asignan comandas a jornada ya cerrada. |
 | **Offline** | Reintentos no duplican comandas. |
