@@ -1,0 +1,84 @@
+---
+import "../../styles/login.css";
+
+const title = "Acceso al sistema";
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#352A32" />
+    <meta name="description" content="Acceso al sistema de comandas de Taquería Los Pepes." />
+    <title>{title} | Los Pepes</title>
+  </head>
+  <body>
+    <main class="login-shell">
+      <section class="brand-panel" aria-label="Taquería Los Pepes">
+        <div class="brand-mark" aria-hidden="true">LP</div>
+        <p class="eyebrow">TAQUERÍA</p>
+        <h1>Los Pepes<span>.</span></h1>
+        <p class="brand-copy">Un servicio ordenado comienza con una buena comanda.</p>
+        <div class="brand-footer"><span class="status-dot"></span>Sistema de comandas</div>
+      </section>
+
+      <section class="form-panel">
+        <div class="form-wrap">
+          <div class="mobile-brand">
+            <div class="brand-mark" aria-hidden="true">LP</div>
+            <span>Los Pepes</span>
+          </div>
+          <p class="eyebrow form-eyebrow">PLATAFORMA OPERATIVA</p>
+          <h2>Bienvenido</h2>
+          <p class="form-intro">Ingresa tus datos para acceder al sistema.</p>
+
+          <form id="login-form">
+            <label for="email">Correo electrónico</label>
+            <input id="email" name="email" type="email" placeholder="usuario@lospepes.mx" autocomplete="username" required />
+
+            <div class="password-heading">
+              <label for="password">Contraseña</label>
+              <button class="text-button" id="toggle-password" type="button" aria-controls="password" aria-pressed="false">Mostrar</button>
+            </div>
+            <input id="password" name="password" type="password" placeholder="Ingresa tu contraseña" autocomplete="current-password" required />
+
+            <button class="submit-button" type="submit">
+              <span>Iniciar sesión</span><span aria-hidden="true">→</span>
+            </button>
+            <p class="form-feedback" id="form-feedback" role="status" aria-live="polite">
+              Vista de demostración: la autenticación todavía no está conectada.
+            </p>
+          </form>
+
+          <div class="security-note"><span aria-hidden="true">●</span>Acceso exclusivo para personal autorizado</div>
+          <p class="copyright">© {new Date().getFullYear()} Taquería Los Pepes</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const passwordInput = document.querySelector<HTMLInputElement>("#password");
+      const toggleButton = document.querySelector<HTMLButtonElement>("#toggle-password");
+      const loginForm = document.querySelector<HTMLFormElement>("#login-form");
+      const feedback = document.querySelector<HTMLParagraphElement>("#form-feedback");
+
+      toggleButton?.addEventListener("click", () => {
+        if (!passwordInput) return;
+        const showPassword = passwordInput.type === "password";
+        passwordInput.type = showPassword ? "text" : "password";
+        toggleButton.textContent = showPassword ? "Ocultar" : "Mostrar";
+        toggleButton.setAttribute("aria-pressed", String(showPassword));
+      });
+
+      // Maqueta visual: evita enviar credenciales hasta implementar Supabase Auth.
+      loginForm?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (feedback) {
+          feedback.textContent = "Formulario visual validado. La conexión con Supabase se implementará después.";
+          feedback.classList.add("is-visible");
+        }
+      });
+    </script>
+  </body>
+</html>
