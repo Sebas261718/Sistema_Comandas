@@ -1,60 +1,80 @@
-# Starter de interfaz — Sistema de Comandas Los Pepes
+# Sistema de Comandas — Taquería Los Pepes
 
-Este paquete agrega una pantalla de login visual a un proyecto Astro existente. No implementa autenticación ni conecta todavía con Supabase.
+Sistema web para gestionar comandas, preparación, pagos y jornadas de la taquería.
 
-## Archivos
+## Estado actual
 
-- `src/pages/login.astro`: página disponible en `/login`.
+- Arquitectura objetivo: Astro + TypeScript + Supabase + Vercel.
+- Persistencia y autenticación previstas: Supabase (PostgreSQL y Auth).
+- Actualización en tiempo real prevista: Supabase Realtime, pendiente de spike técnico.
+- La pantalla `/login` es únicamente una maqueta visual. Todavía no autentica usuarios ni consulta Supabase.
+- El proyecto Astro creado localmente como `steadfast-saturn` todavía no está integrado correctamente en la raíz. El elemento `steadfast-saturn` de GitHub es un gitlink, no una carpeta con el código fuente disponible en este repositorio.
+
+## Interfaz de login
+
+- `src/pages/login.astro`: página de acceso, ruta `/login`.
 - `src/styles/login.css`: estilos responsive.
-- `.env.example`: plantilla de variables para Supabase.
-- `.gitignore.example`: reglas sugeridas para proteger variables locales.
+- La interacción de mostrar/ocultar contraseña y el envío de demostración están dentro de la página. No se transmiten credenciales.
 
-## Integración
+Para ejecutar la ruta debe integrarse el proyecto Astro completo en la raíz y existir `package.json`, `package-lock.json`, `astro.config.mjs` y la configuración de dependencias.
 
-Copia `src/pages/login.astro` y `src/styles/login.css` dentro del proyecto Astro, conservando las rutas.
+## Configuración de Supabase
 
-Copia las variables de `.env.example` a un archivo `.env` en la raíz del proyecto y sustituye los valores por los de tu proyecto Supabase:
+1. Copia `.env.example` como `.env` en la raíz.
+2. Sustituye `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_PUBLISHABLE_KEY` por los valores de Supabase Dashboard → Project Settings → API Keys.
+3. No subas el archivo `.env` real.
+4. Nunca expongas `service_role` ni Secret Keys mediante variables `PUBLIC_`.
 
-1. Abre Supabase Dashboard.
-2. Selecciona el proyecto.
-3. Entra a Project Settings > API Keys.
-4. Copia Project URL y la Publishable key.
-5. Pega los valores en `.env`.
+La Publishable Key puede estar disponible en el cliente únicamente con políticas RLS correctamente configuradas. La seguridad no debe depender de ocultar esa clave.
 
-No compartas ni subas `.env`. Sube únicamente `.env.example` sin credenciales reales. No uses `service_role` ni una Secret key en variables `PUBLIC_`.
+## Estructura prevista
 
-## Ejecutar
+```text
+Sistema_Comandas/
+├── public/
+├── src/
+│   ├── components/
+│   ├── layouts/
+│   ├── lib/
+│   ├── pages/
+│   │   └── login.astro
+│   └── styles/
+│       └── login.css
+├── documentacion/
+├── .env.example
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── astro.config.mjs
+```
 
-Desde la raíz del proyecto:
+## Desarrollo local
 
-```bash
-npm install
+Cuando Astro esté integrado en la raíz:
+
+```powershell
+npm ci
 npm run dev
 ```
 
-Abre `http://localhost:4321/login`.
+Astro suele iniciar en `http://localhost:4321`.
 
-## Estructura básica de Astro
+## Documentación
 
-```text
-proyecto/
-├── public/             # imágenes, iconos y archivos estáticos
-├── src/
-│   ├── components/     # piezas reutilizables de interfaz
-│   ├── layouts/        # estructura compartida de páginas
-│   ├── pages/          # rutas: cada .astro crea una URL
-│   └── styles/         # CSS
-├── .env                # variables locales; no subir a Git
-├── .env.example        # plantilla segura; sí se sube a Git
-├── package.json        # dependencias y comandos
-└── astro.config.mjs    # configuración de Astro
-```
+Consulta `documentacion/` para el PRD, los flujos operativos, el diagnóstico técnico y la guía visual.
 
-## HTML, JavaScript y Python
+## Próximos pasos técnicos
 
-- HTML: se escribe dentro de archivos `.astro`; Astro permite usar etiquetas HTML directamente.
-- CSS: archivos `.css`, importados desde las páginas o layouts.
-- JavaScript/TypeScript: dentro de `<script>` en `.astro` para interacciones del navegador, o en archivos `.js`/`.ts` dentro de `src`.
-- Python: no es necesario para esta interfaz. Solo tendría sentido si después se decide construir un servicio backend independiente en Python; no reemplaza el runtime de Astro.
+1. Integrar el proyecto Astro existente y corregir el gitlink `steadfast-saturn` sin perder archivos locales.
+2. Verificar instalación, scripts y build de producción.
+3. Configurar Supabase SSR/Auth con `@supabase/ssr` y `@supabase/supabase-js`.
+4. Definir perfiles y roles (mesero, taquero, administrador) junto con políticas RLS.
+5. Implementar autenticación y protección server-side de rutas.
+6. Validar Supabase Realtime antes de adoptar el flujo operativo.
 
-La pantalla incluye campos de correo y contraseña, botón para mostrar/ocultar contraseña y confirmación visual al enviar. El formulario no transmite datos.
+## Seguridad
+
+- No guardar secretos en el repositorio.
+- No utilizar credenciales privilegiadas desde el navegador.
+- Validar permisos y reglas de negocio en servidor y base de datos.
+- Mantener auditoría de cambios operativos.
