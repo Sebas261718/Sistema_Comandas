@@ -9,7 +9,7 @@ ALTER TABLE public.usuarios
 INSERT INTO public.usuarios (auth_user_id, nombre, email)
 SELECT
   au.id,
-  COALESCE(NULLIF(au.raw_user_meta_data ->> 'nombre', ''), split_part(au.email, '@', 1)),
+  COALESCE(NULLIF(au.raw_user_meta_data ->> 'nombre', ''), NULLIF(split_part(COALESCE(au.email, ''), '@', 1), ''), 'Usuario'),
   au.email
 FROM auth.users AS au
 WHERE au.email IS NOT NULL
