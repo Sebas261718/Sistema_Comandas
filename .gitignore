@@ -1,0 +1,10 @@
+# Variables locales y secretos
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds
+node_modules/
+dist/
+.astro/
+.vercel/
