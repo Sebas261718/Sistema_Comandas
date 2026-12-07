@@ -26,7 +26,7 @@ BEGIN
   INSERT INTO public.usuarios (auth_user_id, nombre, email)
   VALUES (
     NEW.id,
-    COALESCE(NULLIF(NEW.raw_user_meta_data ->> 'nombre', ''), split_part(NEW.email, '@', 1)),
+    COALESCE(NULLIF(NEW.raw_user_meta_data ->> 'nombre', ''), NULLIF(split_part(COALESCE(NEW.email, ''), '@', 1), ''), 'Usuario'),
     NEW.email
   )
   ON CONFLICT (auth_user_id) DO UPDATE
@@ -442,6 +442,9 @@ GRANT INSERT, UPDATE, DELETE ON public.usuarios, public.usuario_roles,
 
 GRANT DELETE ON public.comandas TO authenticated;
 
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT ON SEQUENCE public.categorias_id_seq,
+  public.platillos_id_seq, public.jornadas_id_seq, public.items_comanda_id_seq,
+  public.modificadores_item_id_seq, public.pagos_id_seq,
+  public.comanda_eventos_id_seq TO authenticated;
 
 COMMIT;
