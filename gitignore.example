@@ -1,0 +1,10 @@
+# Entorno local: nunca subir credenciales reales
+.env
+.env.*
+!.env.example
+
+# Dependencias y artefactos
+node_modules/
+dist/
+.astro/
+.vercel/
