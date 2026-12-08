@@ -1,4 +1,5 @@
 ---
+// Se omite import "../scripts/login.js" del frontmatter para evitar su evaluación en SSR/Node.
 import "../styles/login.css";
 
 const title = "Acceso al sistema";
@@ -18,21 +19,17 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
   <body>
     <main class="login-shell">
       <section class="brand-panel" aria-label="Taquería Los Pepes">
-        <div class="brand-mark" aria-hidden="true">LP</div>
+        <div class="brand-header">Sist. de comandas | dashboard de ventas </div>
         <p class="eyebrow">TAQUERÍA</p>
-        <h1>Los Pepes<span>.</span></h1>
-        <p class="brand-copy">Un servicio ordenado comienza con una buena comanda.</p>
-        <div class="brand-footer"><span class="status-dot"></span>Sistema de comandas</div>
+        <h1>Los Pepes</h1>
       </section>
 
       <section class="form-panel">
         <div class="form-wrap">
           <div class="mobile-brand">
-            <div class="brand-mark" aria-hidden="true">LP</div>
-            <span>Los Pepes</span>
+            <span class="eyebrow">Los Pepes | Sist. de comandas | dashboard de ventas </span>
           </div>
 
-          <p class="eyebrow form-eyebrow">PLATAFORMA OPERATIVA</p>
           <h2>Bienvenido</h2>
           <p class="form-intro">Ingresa tus credenciales para acceder al sistema.</p>
 
@@ -41,7 +38,7 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
             data-supabase-url={supabaseUrl}
             data-supabase-key={supabaseKey}
           >
-            <label for="email">Correo electrónico</label>
+            <label for="email">Correo electrónico | Usuario</label>
             <input
               id="email"
               name="email"
@@ -66,88 +63,21 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
               required
             />
 
+            <p id="form-feedback" class="form-feedback" role="alert" aria-live="polite"></p>
+
             <button class="submit-button" id="submit-button" type="submit">
-              <span>Iniciar sesión</span>
-              <span aria-hidden="true">→</span>
+              Iniciar sesión
             </button>
-            <p class="form-feedback" id="form-feedback" role="status" aria-live="polite">
-              {supabaseUrl && supabaseKey
-                ? "Acceso protegido por Supabase Auth."
-                : "Falta configurar PUBLIC_SUPABASE_URL y PUBLIC_SUPABASE_PUBLISHABLE_KEY en .env."}
-            </p>
           </form>
 
-          <div class="security-note">
-            <span aria-hidden="true">●</span>
-            Acceso exclusivo para personal autorizado
-          </div>
           <p class="copyright">© {new Date().getFullYear()} Taquería Los Pepes</p>
         </div>
       </section>
     </main>
 
-    <script is:inline type="module">
-      const form = document.querySelector("#login-form");
-      const emailInput = document.querySelector("#email");
-      const passwordInput = document.querySelector("#password");
-      const toggleButton = document.querySelector("#toggle-password");
-      const submitButton = document.querySelector("#submit-button");
-      const feedback = document.querySelector("#form-feedback");
-
-      toggleButton?.addEventListener("click", () => {
-        const showPassword = passwordInput.type === "password";
-        passwordInput.type = showPassword ? "text" : "password";
-        toggleButton.textContent = showPassword ? "Ocultar" : "Mostrar";
-        toggleButton.setAttribute("aria-pressed", String(showPassword));
-      });
-
-      form?.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const supabaseUrl = form.dataset.supabaseUrl;
-        const supabaseKey = form.dataset.supabaseKey;
-
-        if (!supabaseUrl || !supabaseKey) {
-          feedback.textContent = "Configura las variables públicas de Supabase en el archivo .env.";
-          feedback.classList.add("is-visible");
-          return;
-        }
-
-        submitButton.disabled = true;
-        submitButton.querySelector("span").textContent = "Validando...";
-        feedback.textContent = "";
-
-        try {
-          const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-          const supabase = createClient(supabaseUrl, supabaseKey);
-          const { error: signInError } = await supabase.auth.signInWithPassword({
-            email: emailInput.value.trim(),
-            password: passwordInput.value
-          });
-
-          if (signInError) throw signInError;
-
-          const { data: role, error: roleError } = await supabase.rpc("get_my_role");
-          if (roleError) throw roleError;
-
-          const destinations = {
-            administrador: "/admin/",
-            mesero: "/mesero/",
-            taquero: "/taquero/"
-          };
-
-          if (!destinations[role]) {
-            await supabase.auth.signOut();
-            throw new Error("La cuenta inició sesión, pero no tiene un rol operativo asignado.");
-          }
-
-          window.location.assign(destinations[role]);
-        } catch (error) {
-          feedback.textContent = error.message || "No fue posible iniciar sesión.";
-          feedback.classList.add("is-visible");
-          submitButton.disabled = false;
-          submitButton.querySelector("span").textContent = "Iniciar sesión";
-        }
-      });
+    <script>
+      // Astro empaqueta e inyecta automáticamente este módulo solo en el bundle de cliente.
+      import "../scripts/login.js";
     </script>
   </body>
 </html>

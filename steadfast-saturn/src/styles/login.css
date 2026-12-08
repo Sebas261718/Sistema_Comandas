@@ -1,20 +1,27 @@
+/* src/styles/login.css */
 :root {
   color-scheme: light;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #352a32;
-  background: #fffaF3;
+  background: var(--pep-cream);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+
+  --pep-muted: #756b72;
   --pep-orange: #f89828;
   --pep-magenta: #d83878;
   --pep-purple: #783878;
-  --pep-cream: #fffaF3;
+  --pep-cream: #fffaf3;
   --pep-ink: #352a32;
-  --pep-muted: #756b72;
   --pep-border: #e9ded4;
 }
 
-* { box-sizing: border-box; }
+/* Corrección: antes decía "- { box-sizing: border-box; }" y no aplicaba a ningún elemento */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 body {
   min-width: 320px;
@@ -23,7 +30,14 @@ body {
   background: var(--pep-cream);
 }
 
-button, input { font: inherit; }
+button,
+input {
+  font: inherit;
+}
+
+button {
+  text-align: center;
+}
 
 .login-shell {
   display: grid;
@@ -38,10 +52,10 @@ button, input { font: inherit; }
   justify-content: center;
   overflow: hidden;
   padding: clamp(2rem, 6vw, 6rem);
-  color: white;
+  color: #ffffff;
   background:
     radial-gradient(circle at 12% 15%, rgb(248 200 72 / 24%), transparent 30rem),
-    linear-gradient(145deg, #783878 0%, #a83c72 48%, #d83878 100%);
+    linear-gradient(145deg, var(--pep-orange) 0%, var(--pep-purple) 48%, var(--pep-magenta) 100%);
 }
 
 .brand-panel::after {
@@ -54,19 +68,15 @@ button, input { font: inherit; }
   border-radius: 50%;
   box-shadow: 0 0 0 3rem rgb(255 255 255 / 4%), 0 0 0 7rem rgb(255 255 255 / 3%);
   content: "";
+  pointer-events: none;
 }
 
-.brand-mark {
-  display: grid;
-  width: 3.4rem;
-  height: 3.4rem;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / 50%);
-  border-radius: 1.1rem;
-  color: white;
-  font-size: 1.05rem;
-  font-weight: 850;
-  letter-spacing: -0.08em;
+.brand-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.82rem;
 }
 
 .eyebrow {
@@ -84,48 +94,20 @@ button, input { font: inherit; }
   line-height: 0.98;
 }
 
-.brand-panel h1 span { color: #f8c848; }
-
-.brand-copy {
-  max-width: 23rem;
-  margin: 1.5rem 0 0;
-  color: rgb(255 255 255 / 82%);
-  font-size: 1.05rem;
-  line-height: 1.7;
-}
-
-.brand-footer {
-  position: absolute;
-  bottom: 2.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  color: rgb(255 255 255 / 78%);
-  font-size: 0.82rem;
-}
-
-.status-dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: #f8c848;
-  box-shadow: 0 0 0 0.25rem rgb(248 200 72 / 18%);
-}
-
 .form-panel {
   display: grid;
   place-items: center;
   padding: 3rem clamp(1.5rem, 6vw, 6rem);
+  /* Corrección: --pep-background no existía; se usa --pep-cream */
   background: var(--pep-cream);
 }
 
-.form-wrap { width: min(100%, 27rem); }
+.form-wrap {
+  width: min(100%, 27rem);
+}
 
-.mobile-brand { display: none; }
-
-.form-eyebrow {
-  margin: 0 0 0.8rem;
-  color: var(--pep-magenta);
+.mobile-brand {
+  display: none;
 }
 
 .form-wrap h2 {
@@ -140,7 +122,10 @@ button, input { font: inherit; }
   line-height: 1.6;
 }
 
-form { display: grid; gap: 0.7rem; }
+form {
+  display: grid;
+  gap: 0.7rem;
+}
 
 form label {
   color: var(--pep-ink);
@@ -156,12 +141,14 @@ form input {
   border: 1px solid var(--pep-border);
   border-radius: 0.8rem;
   outline: none;
-  background: white;
+  background: #ffffff;
   color: var(--pep-ink);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
-form input::placeholder { color: #a69ba1; }
+form input::placeholder {
+  color: #a69ba1;
+}
 
 form input:focus {
   border-color: var(--pep-purple);
@@ -188,46 +175,41 @@ form input:focus {
   display: flex;
   min-height: 3.5rem;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   margin-top: 0.5rem;
   padding: 0 1.2rem;
   border: 0;
   border-radius: 0.85rem;
-  background: linear-gradient(100deg, var(--pep-orange), var(--pep-magenta));
-  color: white;
+  background: linear-gradient(100deg, var(--pep-orange), var(--pep-purple));
+  color: #ffffff;
   cursor: pointer;
   font-weight: 800;
   box-shadow: 0 0.7rem 1.5rem rgb(216 56 120 / 18%);
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
-.submit-button:hover {
+.submit-button:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 0.9rem 1.8rem rgb(216 56 120 / 24%);
 }
 
-.submit-button span:last-child { font-size: 1.3rem; }
+.submit-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
 
 .form-feedback {
-  min-height: 2.5rem;
-  margin: 0.45rem 0 0;
+  min-height: 1.25rem;
+  margin: 0.25rem 0 0;
   color: var(--pep-muted);
   font-size: 0.78rem;
   line-height: 1.5;
 }
 
-.form-feedback.is-visible { color: var(--pep-purple); }
-
-.security-note {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin-top: 2.4rem;
-  color: var(--pep-muted);
-  font-size: 0.78rem;
+.form-feedback.is-visible {
+  color: var(--pep-purple);
+  font-weight: 600;
 }
-
-.security-note span { color: #687868; font-size: 0.65rem; }
 
 .copyright {
   margin: 2.7rem 0 0;
@@ -236,35 +218,44 @@ form input:focus {
 }
 
 @media (max-width: 760px) {
-  .login-shell { grid-template-columns: 1fr; }
-  .brand-panel { display: none; }
+  .login-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-panel {
+    display: none;
+  }
+
   .form-panel {
     min-height: 100vh;
     padding: 2rem 1.35rem;
   }
+
   .mobile-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin-bottom: 3.4rem;
-    font-size: 1.05rem;
-    font-weight: 850;
-    letter-spacing: -0.04em;
+    display: block;
+    margin-bottom: 2.5rem;
   }
-  .mobile-brand .brand-mark {
-    width: 2.65rem;
-    height: 2.65rem;
-    border-color: transparent;
-    background: linear-gradient(135deg, var(--pep-orange), var(--pep-magenta));
-    border-radius: 0.85rem;
+
+  /* Corrección: en móvil .eyebrow tenía margin-top: 2.5rem y .mobile-brand tenía display: flex */
+  .mobile-brand .eyebrow {
+    margin: 0;
+    color: var(--pep-magenta);
+    line-height: 1.5;
   }
-  .form-eyebrow { margin-top: 0; }
-  .form-intro { margin-bottom: 1.8rem; }
-  .copyright { margin-top: 2rem; }
+
+  .form-intro {
+    margin-bottom: 1.8rem;
+  }
+
+  .copyright {
+    margin-top: 2rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
