@@ -1,0 +1,28 @@
+---
+interface Props {
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
+  class?: string;
+  id?: string;
+  name?: string;
+  value?: string;
+  "aria-label"?: string;
+  "aria-describedby"?: string;
+}
+
+const {
+  type = "button",
+  disabled = false,
+  class: className = "",
+  ...attributes
+} = Astro.props;
+---
+
+<button
+  type={type}
+  class:list={["boton", className]}
+  disabled={disabled}
+  {...attributes}
+>
+  <slot />
+</button>
