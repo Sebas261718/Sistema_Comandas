@@ -1,0 +1,30 @@
+LOS PEPES — MAQUETA DE ALTA FIDELIDAD
+
+1. Extrae el ZIP completo. Abre index.html con Chrome, Edge, Firefox u Opera.
+2. Elige Mesero, Taquero o Administrador desde la pantalla de acceso de demostración.
+3. Recorre las pantallas con sus enlaces. No se requiere instalación, servidor, conexión a Internet ni npm.
+
+ESTRUCTURA
+index.html: punto de acceso.
+public/img/: recursos gráficos originales y logo.png (conversión del ICO original).
+src/pages/: archivos HTML independientes por pantalla y rol.
+src/styles/variables.css: colores globales de la Guía Visual.
+src/styles/base.css: tipografía, formularios y reglas generales.
+src/styles/layout.css: encabezado, navegación y retículas responsive.
+src/styles/componentes.css: tarjetas, botones, etiquetas, tablas y controles.
+src/styles/pantallas.css: estilos específicos de acceso, comandero, plancha y dashboard.
+
+FUENTES DEL DISEÑO
+PRD_Sistema_Comandas.md (v3.0), Flujos_Sistema_Comandas.md (v1.0), Guia_Visual.pdf, estructura src/pages y src/styles del ZIP suministrado. No se modificó el repositorio original.
+
+ALCANCE
+Prototipo estático: HTML, CSS y recursos gráficos locales. Los enlaces conectan pantallas de ejemplo, sin JavaScript ni backend. Los productos, precios, horas, usuarios y métricas son ficticios y no corresponden a ventas reales. Las cantidades, notas, controles de confirmación y campos de pago son ilustrativos: no guardan ni recalculan valores, no autentican ni validan transacciones. Las pantallas de resultado no conservan el estado de los pasos anteriores. La navegación del administrador conserva el rótulo del rol; no constituye autorización real. Las reglas FIFO y los estados están representados visualmente; su implementación segura queda pendiente de la etapa funcional. El flujo de ajuste se deja como vista preliminar porque la política detallada no está definida. No se modificaron Astro, Supabase, archivos de configuración ni base de datos.
+
+
+VERSION 3 · Identidad de carta
+- iconos.css: pictogramas integrados localmente mediante CSS.
+- identidad.css: tipografía editorial, roles, marcas, rutas y carta.
+- emblema.png y marca.png: derivados de los recursos de marca originales.
+- Referencias de organización de carta (no incluidas como dependencias): Sanborns (https://menu.sanborns.com.mx/pedir) y El Califa (https://www.elcalifa.com.mx/Menu).
+- Regresar lleva a la pantalla padre prevista; no es historial del navegador.
+- Los datos y las acciones siguen siendo simulados.
