@@ -1,0 +1,47 @@
+---
+interface Props {
+  type?: "text" | "email" | "password" | "number" | "tel" | "search";
+  id: string;
+  name: string;
+  label: string;
+  placeholder?: string;
+  autocomplete?: string;
+  required?: boolean;
+  disabled?: boolean;
+  class?: string;
+  inputmode?: "none" | "text" | "decimal" | "numeric" | "tel" | "search" | "email" | "url";
+  "aria-describedby"?: string;
+}
+
+const {
+  type = "text",
+  id,
+  name,
+  label,
+  placeholder = "",
+  autocomplete,
+  required = false,
+  disabled = false,
+  class: className = "",
+  inputmode,
+  ...attributes
+} = Astro.props;
+---
+
+<div class="campo">
+  <label for={id}>
+    <slot name="label">{label}</slot>
+  </label>
+  <input
+    type={type}
+    id={id}
+    name={name}
+    placeholder={placeholder}
+    autocomplete={autocomplete}
+    required={required}
+    disabled={disabled}
+    inputmode={inputmode}
+    class={className}
+    {...attributes}
+  />
+</div>
