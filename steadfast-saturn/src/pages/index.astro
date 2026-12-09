@@ -1,83 +1,122 @@
 ---
-// Se omite import "../scripts/login.js" del frontmatter para evitar su evaluación en SSR/Node.
-import "../styles/login.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/ui/Button.astro";
+import Input from "../components/ui/Input.astro";
 
-const title = "Acceso al sistema";
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL ?? "";
 const supabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#352A32" />
-    <meta name="description" content="Acceso al sistema de comandas de Taquería Los Pepes." />
-    <title>{title} | Los Pepes</title>
-  </head>
-  <body>
-    <main class="login-shell">
-      <section class="brand-panel" aria-label="Taquería Los Pepes">
-        <div class="brand-header">Sist. de comandas | dashboard de ventas </div>
-        <p class="eyebrow">TAQUERÍA</p>
-        <h1>Los Pepes</h1>
-      </section>
+<BaseLayout
+  title="Acceso al sistema de comandas"
+  description="Acceso al sistema de comandas de Taquería Los Pepes."
+  bodyClass="pagina-acceso"
+>
+  <main class="acceso">
+    <section class="portada" aria-label="Identidad de Taquería Los Pepes">
+      <div>
+        <p class="sobre">TAQUERÍA / SISTEMA DE COMANDAS</p>
+        <h1>El sabor<br />en su <span class="punto">punto.</span></h1>
+        <p>De la orden a la plancha, de la plancha al cliente.</p>
+      </div>
 
-      <section class="form-panel">
-        <div class="form-wrap">
-          <div class="mobile-brand">
-            <span class="eyebrow">Los Pepes | Sist. de comandas | dashboard de ventas </span>
-          </div>
+      <img
+        class="logo-grande"
+        src="/emblema.png"
+        alt="Emblema de Taquería Los Pepes"
+        fetchpriority="high"
+      />
 
-          <h2>Bienvenido</h2>
-          <p class="form-intro">Ingresa tus credenciales para acceder al sistema.</p>
+      <div>
+        <span class="etiqueta clara">01 / OPERACIÓN DIGITAL</span>
+        <p>Captura · Preparación · Cobro</p>
+      </div>
+    </section>
 
-          <form
-            id="login-form"
-            data-supabase-url={supabaseUrl}
-            data-supabase-key={supabaseKey}
+    <section class="acceso-panel pila" aria-labelledby="login-title">
+      <div>
+        <img class="logo-texto" src="/marca.png" alt="Taquería Los Pepes" />
+        <p class="sobre">Bienvenido al equipo</p>
+        <h2 id="login-title">¡Qué gusto verte!</h2>
+        <p class="suave">Ingresa tus credenciales para acceder a tu espacio de trabajo.</p>
+      </div>
+
+      <form
+        id="login-form"
+        data-supabase-url={supabaseUrl}
+        data-supabase-key={supabaseKey}
+      >
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          label="Correo electrónico"
+          placeholder="usuario@correo.com"
+          autocomplete="username"
+          required
+          aria-describedby="form-feedback"
+        />
+
+        <div class="password-field">
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            label="Contraseña"
+            placeholder="Ingresa tu contraseña"
+            autocomplete="current-password"
+            required
+            aria-describedby="form-feedback"
           >
-            <label for="email">Correo electrónico | Usuario</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="usuario@correo.com"
-              autocomplete="username"
-              required
-            />
-
-            <div class="password-heading">
-              <label for="password">Contraseña</label>
-              <button class="text-button" id="toggle-password" type="button" aria-controls="password" aria-pressed="false">
+            <span slot="label" class="password-heading">
+              <span>Contraseña</span>
+              <button
+                class="text-button"
+                id="toggle-password"
+                type="button"
+                aria-controls="password"
+                aria-pressed="false"
+              >
                 Mostrar
               </button>
-            </div>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Ingresa tu contraseña"
-              autocomplete="current-password"
-              required
-            />
-
-            <p id="form-feedback" class="form-feedback" role="alert" aria-live="polite"></p>
-
-            <button class="submit-button" id="submit-button" type="submit">
-              Iniciar sesión
-            </button>
-          </form>
-
-          <p class="copyright">© {new Date().getFullYear()} Taquería Los Pepes</p>
+            </span>
+          </Input>
         </div>
-      </section>
-    </main>
 
-    <script>
-      // Astro empaqueta e inyecta automáticamente este módulo solo en el bundle de cliente.
-      import "../scripts/login.js";
-    </script>
-  </body>
-</html>
+        <p id="form-feedback" class="form-feedback" role="alert" aria-live="polite"></p>
+
+        <Button type="submit" id="submit-button" class="ancho">
+          <span>Iniciar sesión</span>
+        </Button>
+      </form>
+
+      <div class="roles" aria-label="Vistas por rol">
+        <p class="sobre">Explora por rol</p>
+
+        <a class="rol rol-1" href="/mesero/" aria-label="Vista de mesero">
+          <span class="icono"><span class="ico i-mesero" aria-hidden="true"></span></span>
+          <span><strong>Mesero</strong><br /><small>Captura, entrega y cobro</small></span>
+          <span class="flecha"><span class="ico i-derecha" aria-hidden="true"></span></span>
+        </a>
+
+        <a class="rol rol-2" href="/taquero/" aria-label="Vista de taquero">
+          <span class="icono"><span class="ico i-plancha" aria-hidden="true"></span></span>
+          <span><strong>Taquero</strong><br /><small>Cola de preparación</small></span>
+          <span class="flecha"><span class="ico i-derecha" aria-hidden="true"></span></span>
+        </a>
+
+        <a class="rol rol-3" href="/admin/" aria-label="Vista de administrador">
+          <span class="icono"><span class="ico i-panel" aria-hidden="true"></span></span>
+          <span><strong>Administrador</strong><br /><small>Ventas, catálogo y cierre</small></span>
+          <span class="flecha"><span class="ico i-derecha" aria-hidden="true"></span></span>
+        </a>
+      </div>
+
+      <small class="copyright">© {new Date().getFullYear()} Taquería Los Pepes</small>
+    </section>
+  </main>
+
+  <script>
+    import "../scripts/login.js";
+  </script>
+</BaseLayout>
