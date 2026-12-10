@@ -14,6 +14,7 @@ body.panel * { -webkit-tap-highlight-color: transparent; }
 .salir { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid #ffffff33; border-radius: 10px; color: #fff; font-weight: 700; font-size: .85rem; }
 .salir:hover { background: #ffffff14; }
 
+
 /* Contenedor y regreso */
 .contenido-panel { max-width: 1280px; margin: 0 auto; padding: 14px clamp(10px, 2vw, 24px) 24px; display: grid; gap: 14px; align-content: start; }
 .volver { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 40px; color: var(--morado); font-weight: 750; }
