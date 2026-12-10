@@ -14,12 +14,12 @@
 
 ## 01 Registro de horas
 
-| Integrante | 08/12/2026 | 09/12/2026 | Total | pago | verificacion |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Noé Pineda Buen Día | 4 h | 2 h | 6 h | por ralizar | pendiente |
-| Sebastián Daza López | 4 h | 2 h | 6 h | por ralizar | pendiente |
-| Erick Arcos Leonar | 3 h | 0 h | 3 h | por ralizar | pendiente |
-| **Total** | **11 h** | **4 h** | **15 h** | no saldado | pendientes |
+| Integrante | 08/12/2026 | 09/12/2026 | Total | monto |pago | verificacion |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Noé Pineda Buen Día | 4 h | 2 h | 6 h | 631.5 |por ralizar | pendiente |
+| Sebastián Daza López | 4 h | 2 h | 6 h | 631.5 |por ralizar | pendiente |
+| Erick Arcos Leonar | 3 h | 0 h | 3 h | 631.5 |por ralizar | pendiente |
+| **Total** | **11 h** | **4 h** | **15 h** |631.5 | no saldado | pendientes |
 
 ---
 
